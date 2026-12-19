@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sangdong-clinic.khbb.workers.dev/sitemap.xml
