@@ -703,7 +703,7 @@
       </div>
     </section>
 
-    <!-- ==================== 7. 원장님 진료실 칼럼 (공식 블로그 연동) ==================== -->
+   <!-- ==================== 7. 원장님 진료실 칼럼 (홈페이지 칼럼 + 공식 블로그 연동) ==================== -->
     <section id="columns" class="py-16 md:py-24 bg-white">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
@@ -711,15 +711,24 @@
             <p class="text-[12px] font-semibold tracking-wider text-herbal uppercase mb-1.5">Doctor's Column</p>
             <h2 class="font-serif text-[25px] sm:text-[30px] font-medium text-navy">원장님 진료실 칼럼</h2>
           </div>
-          <a href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener noreferrer" class="self-start sm:self-auto inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-navy bg-ivory hover:bg-ivoryDark border border-hairline px-4 py-2.5 rounded-xl transition-colors">
-            공식 블로그 전체 보기 ↗
-          </a>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <a href="posts/index.html" class="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-white bg-navy hover:bg-navy/90 px-4 py-2.5 rounded-xl transition-colors">
+              전체 칼럼 보기 →
+            </a>
+            <a href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-navy bg-ivory hover:bg-ivoryDark border border-hairline px-4 py-2.5 rounded-xl transition-colors">
+              공식 블로그 ↗
+            </a>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          <a href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener noreferrer" class="group rounded-2xl border border-hairline bg-white hover:border-navy/35 hover:shadow-md transition-all p-5 flex flex-col justify-between">
+          <!-- 1. 홈페이지 내부 칼럼 (posts/autonomic-00.html 올린 뒤 바로 연결) -->
+          <a href="posts/autonomic-00.html" class="group rounded-2xl border border-hairline bg-white hover:border-herbal/50 hover:shadow-md transition-all p-5 flex flex-col justify-between">
             <div>
-              <span class="inline-block text-[11.5px] font-semibold text-herbal bg-herbalLight px-2.5 py-0.5 rounded mb-3">자율신경</span>
+              <div class="flex flex-wrap items-center gap-1.5 mb-3">
+                <span class="inline-block text-[11px] font-semibold text-white bg-herbal px-2 py-0.5 rounded">홈페이지 칼럼</span>
+                <span class="inline-block text-[11.5px] font-semibold text-herbal bg-herbalLight px-2.5 py-0.5 rounded">자율신경</span>
+              </div>
               <h3 class="font-serif text-[16px] font-semibold text-navy leading-[1.48] group-hover:text-herbal transition-colors mb-2.5">
                 자율신경실조증, 왜 검사에선 정상인데 몸은 힘들까? (3가지 작동 패턴)
               </h3>
@@ -727,12 +736,13 @@
                 과각성·전환 불안정·저하 소진 패턴에 따라 달라지는 증상과 한방내과적 회복 방향을 정리했습니다.
               </p>
             </div>
-            <div class="mt-5 pt-3 border-t border-ivoryDark flex items-center justify-between text-[12.5px] font-medium text-navy">
-              <span>블로그에서 읽기</span>
-              <span class="transition-transform group-hover:translate-x-0.5">↗</span>
+            <div class="mt-5 pt-3 border-t border-ivoryDark flex items-center justify-between text-[12.5px] font-medium text-herbal">
+              <span>칼럼 읽기</span>
+              <span class="transition-transform group-hover:translate-x-0.5">→</span>
             </div>
           </a>
 
+          <!-- 2. 네이버 블로그 연결 -->
           <a href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener noreferrer" class="group rounded-2xl border border-hairline bg-white hover:border-navy/35 hover:shadow-md transition-all p-5 flex flex-col justify-between">
             <div>
               <span class="inline-block text-[11.5px] font-semibold text-herbal bg-herbalLight px-2.5 py-0.5 rounded mb-3">청정한약</span>
@@ -749,6 +759,7 @@
             </div>
           </a>
 
+          <!-- 3. 네이버 블로그 연결 -->
           <a href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener noreferrer" class="group rounded-2xl border border-hairline bg-white hover:border-navy/35 hover:shadow-md transition-all p-5 flex flex-col justify-between">
             <div>
               <span class="inline-block text-[11.5px] font-semibold text-herbal bg-herbalLight px-2.5 py-0.5 rounded mb-3">통증·족부</span>
@@ -765,6 +776,7 @@
             </div>
           </a>
 
+          <!-- 4. 네이버 블로그 연결 -->
           <a href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener noreferrer" class="group rounded-2xl border border-hairline bg-white hover:border-navy/35 hover:shadow-md transition-all p-5 flex flex-col justify-between">
             <div>
               <span class="inline-block text-[11.5px] font-semibold text-herbal bg-herbalLight px-2.5 py-0.5 rounded mb-3">첩약보험</span>
