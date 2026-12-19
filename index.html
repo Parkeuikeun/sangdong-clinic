@@ -807,11 +807,11 @@
           <p class="text-[13px] text-muted">사진을 클릭하면 크게 보실 수 있습니다.</p>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
-          <!-- Gallery 0 -->
+       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+          <!-- Gallery 0: 접수·대기 공간 -->
           <button type="button" onclick="openLightbox(0)" class="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-hairline bg-[#EAE5DB] text-left focus:outline-none focus:ring-2 focus:ring-navy">
-            <img id="galleryImg0" src="" alt="접수·대기 공간" class="hidden w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            <svg id="gallerySvg0" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" viewBox="0 0 320 240" fill="none">
+            <img id="galleryImg0" src="in1.jpg" alt="접수·대기 공간" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <svg id="gallerySvg0" class="hidden w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" viewBox="0 0 320 240" fill="none">
               <rect width="320" height="240" fill="#EBE6DC"/>
               <rect x="24" y="30" width="272" height="170" rx="8" fill="#F7F5F0" stroke="#D8D1C4" stroke-width="1.5"/>
               <rect x="85" y="130" width="150" height="36" rx="6" fill="#162330" fill-opacity="0.1"/>
@@ -823,10 +823,10 @@
             </div>
           </button>
 
-          <!-- Gallery 1 -->
+          <!-- Gallery 1: 조제·탕전실 -->
           <button type="button" onclick="openLightbox(1)" class="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-hairline bg-[#EAE5DB] text-left focus:outline-none focus:ring-2 focus:ring-navy">
-            <img id="galleryImg1" src="" alt="1:1 진료실" class="hidden w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            <svg id="gallerySvg1" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" viewBox="0 0 320 240" fill="none">
+            <img id="galleryImg1" src="in2.jpg" alt="조제·탕전실" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <svg id="gallerySvg1" class="hidden w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" viewBox="0 0 320 240" fill="none">
               <rect width="320" height="240" fill="#E6E1D6"/>
               <rect x="24" y="30" width="272" height="170" rx="8" fill="#F7F5F0" stroke="#D8D1C4" stroke-width="1.5"/>
               <rect x="92" y="130" width="136" height="12" rx="4" fill="#162330" fill-opacity="0.18"/>
@@ -834,15 +834,15 @@
               <text x="160" y="80" text-anchor="middle" fill="#162330" fill-opacity="0.45" font-size="10.5">CONSULTATION</text>
             </svg>
             <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/85 via-navy/45 to-transparent p-3.5 flex items-end justify-between">
-              <div class="text-white font-semibold text-[13.5px] sm:text-[14.5px]">1:1 진료실</div>
+              <div class="text-white font-semibold text-[13.5px] sm:text-[14.5px]">조제·탕전실</div>
               <span class="text-white/90 text-[14px]">↗</span>
             </div>
           </button>
 
-          <!-- Gallery 2 -->
+          <!-- Gallery 2: 쾌적한 치료실 -->
           <button type="button" onclick="openLightbox(2)" class="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-hairline bg-[#EAE5DB] text-left focus:outline-none focus:ring-2 focus:ring-navy">
-            <img id="galleryImg2" src="" alt="쾌적한 치료실" class="hidden w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            <svg id="gallerySvg2" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" viewBox="0 0 320 240" fill="none">
+            <img id="galleryImg2" src="in4.jpg" alt="쾌적한 치료실" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <svg id="gallerySvg2" class="hidden w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" viewBox="0 0 320 240" fill="none">
               <rect width="320" height="240" fill="#EAE5DB"/>
               <rect x="24" y="30" width="272" height="170" rx="8" fill="#F7F5F0" stroke="#D8D1C4" stroke-width="1.5"/>
               <rect x="65" y="122" width="190" height="36" rx="6" fill="#162330" fill-opacity="0.1"/>
@@ -854,10 +854,10 @@
             </div>
           </button>
 
-          <!-- Gallery 3 -->
+          <!-- Gallery 3: 원내 탕전 설비 -->
           <button type="button" onclick="openLightbox(3)" class="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-hairline bg-[#EAE5DB] text-left focus:outline-none focus:ring-2 focus:ring-navy">
-            <img id="galleryImg3" src="" alt="원내 탕전실" class="hidden w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            <svg id="gallerySvg3" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" viewBox="0 0 320 240" fill="none">
+            <img id="galleryImg3" src="in3.jpg" alt="원내 탕전실" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <svg id="gallerySvg3" class="hidden w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" viewBox="0 0 320 240" fill="none">
               <rect width="320" height="240" fill="#E4E1D8"/>
               <rect x="24" y="30" width="272" height="170" rx="8" fill="#F7F5F0" stroke="#D8D1C4" stroke-width="1.5"/>
               <rect x="76" y="102" width="38" height="58" rx="6" fill="#5A8A3C" fill-opacity="0.16"/>
@@ -866,12 +866,11 @@
               <text x="160" y="82" text-anchor="middle" fill="#162330" fill-opacity="0.45" font-size="10.5">DISPENSARY</text>
             </svg>
             <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/85 via-navy/45 to-transparent p-3.5 flex items-end justify-between">
-              <div class="text-white font-semibold text-[13.5px] sm:text-[14.5px]">원내 탕전실</div>
+              <div class="text-white font-semibold text-[13.5px] sm:text-[14.5px]">원내 탕전 설비</div>
               <span class="text-white/90 text-[14px]">↗</span>
             </div>
           </button>
         </div>
-      </div>
     </section>
 
     <!-- ==================== 9. 진료시간 & 오시는 길 (정확한 명함 약도 SVG) ==================== -->
