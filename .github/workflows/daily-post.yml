@@ -22,28 +22,34 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Generate or prepare posts from Notion
+      - name: Process posts from Notion
         id: generate
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: 'gemini-3.5-flash-lite'
+          ENABLE_AI_POSTS: 'false' # AI 자동 생성·다듬기 일시 중지 (재개 시 'true')
           MAX_POSTS: '1'
         run: node scripts/generate-posts.mjs
 
-      # 1) 원문배포 글이 있을 때: main에 바로 커밋·푸시 (자동 배포)
+      # 1) HTML배포 / 원문배포 글이 있을 때: main에 바로 커밋·푸시 (자동 배포)
       - name: Commit and push direct posts to main
         if: steps.generate.outputs.mode == 'direct'
+        env:
+          POST_COUNT: ${{ steps.generate.outputs.count }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add posts sitemap.xml naver-drafts
+          git add -- posts sitemap.xml
+          if [ -d naver-drafts ]; then
+            git add -- naver-drafts
+          fi
           if git diff --cached --quiet; then
             echo "변경된 파일이 없습니다."
             exit 0
           fi
-          git commit -m "chore: 노션 원문배포 칼럼 자동 발행 (${{ steps.generate.outputs.count }}건)"
+          git commit -m "chore: 노션 HTML/원문 칼럼 자동 발행 (${POST_COUNT}건)"
           git push origin HEAD:main
 
       - name: Mark Notion pages as published
@@ -52,7 +58,7 @@ jobs:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: node scripts/generate-posts.mjs --mark-status
 
-      # 2) 원문배포 글이 없을 때: AI 1편 작성 후 PR 생성 + 검토 요청 알림
+      # 2) ENABLE_AI_POSTS='true'일 때만 실행: AI 1편 작성 후 PR 생성 + 검토 요청 알림
       - name: Create Pull Request for Review
         id: cpr
         if: steps.generate.outputs.mode == 'pr'
