@@ -1,4 +1,22 @@
 User-agent: *
 Allow: /
 
+# OpenAI (ChatGPT 검색 및 학습 봇)
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: GPTBot
+Allow: /
+
+# Anthropic (Claude)
+User-agent: ClaudeBot
+Allow: /
+
+# Perplexity
+User-agent: PerplexityBot
+Allow: /
+
+# Google AI (Gemini 등)
+User-agent: Google-Extended
+Allow: /
+
 Sitemap: https://sangdong-clinic.khbb.workers.dev/sitemap.xml
