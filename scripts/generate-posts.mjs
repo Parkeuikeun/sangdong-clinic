@@ -5,6 +5,7 @@ const NOTION_TOKEN = process.env.NOTION_TOKEN;
 const NOTION_DATABASE_ID = process.env.NOTION_DATABASE_ID;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const ENABLE_AI_POSTS = String(process.env.ENABLE_AI_POSTS || 'false').toLowerCase() === 'true';
 const MAX_POSTS = Number(process.env.MAX_POSTS || '1');
 const SITE_URL = 'https://sangdong-clinic.khbb.workers.dev';
 const TEMP_DIR = process.env.RUNNER_TEMP || '/tmp';
@@ -93,8 +94,51 @@ async function fetchWaitingPages() {
   return data.results || [];
 }
 
-async function fetchPageBodyText(pageId) {
+function getFileNameFromUrl(url) {
+  try {
+    const pathname = new URL(url).pathname;
+    return decodeURIComponent(pathname.split('/').pop() || '');
+  } catch {
+    return '';
+  }
+}
+
+function normalizeNotionFile(fileObj) {
+  if (!fileObj) return null;
+  const url = fileObj.type === 'external' ? fileObj.external?.url : fileObj.file?.url;
+  if (!url) return null;
+  const caption = Array.isArray(fileObj.caption)
+    ? fileObj.caption.map((t) => t.plain_text).join('').trim()
+    : '';
+  const name = fileObj.name || caption || getFileNameFromUrl(url) || '';
+  return { url, name };
+}
+
+function extractHtmlFileFromProps(props) {
+  const isHtmlName = (name) => /\.html?$/i.test(name || '');
+  const htmlProp = props['HTML파일'];
+  if (htmlProp?.type === 'files' && htmlProp.files?.length > 0) {
+    const files = htmlProp.files.map(normalizeNotionFile).filter(Boolean);
+    const htmlMatch = files.find((f) => isHtmlName(f.name) || isHtmlName(getFileNameFromUrl(f.url)));
+    if (htmlMatch) return htmlMatch;
+    if (files[0]) return files[0];
+  }
+
+  for (const prop of Object.values(props || {})) {
+    if (prop?.type !== 'files' || !Array.isArray(prop.files)) continue;
+    for (const raw of prop.files) {
+      const f = normalizeNotionFile(raw);
+      if (f && (isHtmlName(f.name) || isHtmlName(getFileNameFromUrl(f.url)))) {
+        return f;
+      }
+    }
+  }
+  return null;
+}
+
+async function fetchPageContent(pageId) {
   const lines = [];
+  const fileBlocks = [];
   let cursor = undefined;
 
   while (true) {
@@ -118,6 +162,13 @@ async function fetchPageBodyText(pageId) {
     for (const block of data.results || []) {
       const type = block.type;
       const payload = block[type];
+
+      if (type === 'file') {
+        const normalized = normalizeNotionFile(payload);
+        if (normalized) fileBlocks.push(normalized);
+        continue;
+      }
+
       const text = (payload?.rich_text || []).map((t) => t.plain_text).join('').trim();
       if (!text) continue;
 
@@ -134,7 +185,15 @@ async function fetchPageBodyText(pageId) {
     cursor = data.next_cursor;
   }
 
-  return lines.join('\n\n').trim();
+  return { bodyText: lines.join('\n\n').trim(), fileBlocks };
+}
+
+function findHtmlFileInBlocks(fileBlocks) {
+  const isHtmlName = (name) => /\.html?$/i.test(name || '');
+  return (
+    fileBlocks.find((f) => isHtmlName(f.name) || isHtmlName(getFileNameFromUrl(f.url))) ||
+    null
+  );
 }
 
 function extractText(prop) {
@@ -145,12 +204,105 @@ function extractText(prop) {
   return '';
 }
 
+function sanitizeSlug(raw) {
+  let clean = String(raw || '').trim();
+  try {
+    clean = decodeURIComponent(clean);
+  } catch {
+    // 디코딩 실패 시 원본 유지
+  }
+  clean = path.basename(clean).replace(/\.html?$/i, '');
+  clean = clean.replace(/[\/\\?%*:|"<>]/g, '').replace(/\.\.+/g, '').trim();
+  return clean;
+}
+
 function escapeHtml(str) {
   return String(str)
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
+}
+
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\d+);/g, (_, dec) => {
+      const code = Number(dec);
+      return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+      const code = parseInt(hex, 16);
+      return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    });
+}
+
+function stripTags(str) {
+  return decodeHtmlEntities(String(str || '').replace(/<[^>]+>/g, ' '))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractTitleFromHtml(html) {
+  const h1Match = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+  if (h1Match) {
+    const h1 = stripTags(h1Match[1]);
+    if (h1) return h1;
+  }
+  const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+  if (titleMatch) {
+    const raw = stripTags(titleMatch[1]).replace(/\s*[|\-–—]\s*상동경희부부한의원.*$/, '').trim();
+    if (raw) return raw;
+  }
+  return '';
+}
+
+function extractSummaryFromHtml(html, fallbackMemo) {
+  const metaTags = html.match(/<meta\b[^>]*>/gi) || [];
+  for (const tag of metaTags) {
+    if (/\bname\s*=\s*(?:"description"|'description')/i.test(tag)) {
+      const m = tag.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      const val = decodeHtmlEntities((m?.[1] ?? m?.[2] ?? '').trim());
+      if (val) return val;
+    }
+  }
+
+  if (fallbackMemo) {
+    return fallbackMemo.replace(/[#>*\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 95);
+  }
+
+  const cleaned = html
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(script|style|header|nav|footer)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ');
+
+  const pMatches = cleaned.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi);
+  for (const m of pMatches) {
+    const text = stripTags(m[1]);
+    if (text.length >= 15) return text.slice(0, 95);
+  }
+
+  const mainMatch = cleaned.match(/<(article|main|body)\b[^>]*>([\s\S]*?)<\/\1>/i);
+  if (mainMatch) {
+    return stripTags(mainMatch[2]).slice(0, 95);
+  }
+  return '';
+}
+
+async function downloadHtmlFile(url) {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`HTML 파일 다운로드 실패: ${res.status}`);
+  }
+  const text = (await res.text()).replace(/^\uFEFF/, '');
+  if (!text.trim() || !text.includes('<')) {
+    throw new Error('다운로드한 파일이 비어 있거나 올바른 HTML 형식이 아닙니다.');
+  }
+  return text;
 }
 
 function buildDirectHtml({ title, slug, category, content, today }) {
@@ -413,7 +565,7 @@ function updatePostsIndex({ slug, category, today, headline, summary }) {
   let html = fs.readFileSync(indexPath, 'utf8');
 
   if (html.includes(`href="${slug}.html"`)) {
-    console.log(`posts/index.html에 이미 ${slug}.html 카드가 있어 건너뜁니다.`);
+    console.log(`posts/index.html에 이미 ${slug}.html 카드가 있어 카드는 유지합니다.`);
     return;
   }
 
@@ -424,7 +576,7 @@ function updatePostsIndex({ slug, category, today, headline, summary }) {
 
   const dateLabel = today.replaceAll('-', '.');
   const card = `
-      <!-- 자동 생성: ${escapeHtml(headline)} -->
+      <!-- 자동 배포: ${escapeHtml(headline)} -->
       <a href="${slug}.html" class="post-card" data-category="${escapeHtml(category)}" data-source="site">
         <div class="card-top">
           <div class="card-badges">
@@ -451,8 +603,16 @@ function updateSitemap({ slug, today }) {
   let xml = fs.readFileSync(sitemapPath, 'utf8');
   const loc = `${SITE_URL}/posts/${slug}.html`;
 
-  if (xml.includes(loc)) {
-    console.log(`sitemap.xml에 이미 ${loc} 주소가 있어 건너뜁니다.`);
+  if (xml.includes(`<loc>${loc}</loc>`)) {
+    const escapedLoc = loc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const blockRegex = new RegExp(`(<url>\\s*<loc>${escapedLoc}</loc>[\\s\\S]*?<lastmod>)([^<]*)(</lastmod>)`);
+    if (blockRegex.test(xml)) {
+      xml = xml.replace(blockRegex, `$1${today}$3`);
+      fs.writeFileSync(sitemapPath, xml, 'utf8');
+      console.log(`sitemap.xml의 ${loc} 수정일(lastmod)을 ${today}로 갱신했습니다.`);
+    } else {
+      console.log(`sitemap.xml에 이미 ${loc} 주소가 있어 건너뜁니다.`);
+    }
     return;
   }
 
@@ -489,71 +649,125 @@ async function main() {
   const items = [];
   for (const page of pages) {
     const props = page.properties;
-    const title = extractText(props['제목']);
-    const slug = extractText(props['파일명']).replace(/\.html$/i, '').trim();
+    const rawTitle = extractText(props['제목']);
+    const rawSlug = extractText(props['파일명']);
     const category = extractText(props['카테고리']) || '자율신경';
-    const mode = extractText(props['작성방식']) || '생성';
+    const rawMode = extractText(props['작성방식']);
     const memo = extractText(props['진료메모']);
+    const propHtmlFile = extractHtmlFileFromProps(props);
 
-    if (!title || !slug) {
-      console.warn(`제목 또는 파일명이 비어 있어 건너뜁니다: ${page.id}`);
-      continue;
+    let mode = rawMode || (propHtmlFile ? 'HTML배포' : '생성');
+    const { bodyText, fileBlocks } = await fetchPageContent(page.id);
+    const htmlFile = propHtmlFile || findHtmlFileInBlocks(fileBlocks);
+
+    if (!rawMode && htmlFile) {
+      mode = 'HTML배포';
     }
 
-    items.push({ page, title, slug, category, mode, memo });
+    items.push({ page, rawTitle, rawSlug, category, mode, memo, bodyText, htmlFile });
   }
 
-  const directItems = items.filter((item) => item.mode === '원문배포');
+  const directItems = items.filter((item) => item.mode === 'HTML배포' || item.mode === '원문배포');
   const aiItems = [
     ...items.filter((item) => item.mode === '다듬기'),
-    ...items.filter((item) => item.mode !== '원문배포' && item.mode !== '다듬기'),
+    ...items.filter(
+      (item) => item.mode !== 'HTML배포' && item.mode !== '원문배포' && item.mode !== '다듬기'
+    ),
   ];
 
   const today = getTodayKST();
   fs.mkdirSync('posts', { recursive: true });
-  fs.mkdirSync('naver-drafts', { recursive: true });
 
-  // 1) 원문배포 글이 1개 이상 있으면 모두 즉시 배포 (AI 호출 생략)
+  // 1) HTML배포 또는 원문배포 글이 있으면 모두 바로 배포 (AI 호출 없음)
   if (directItems.length > 0) {
     const processedIds = [];
     const headlines = [];
 
     for (const item of directItems) {
-      const bodyText = await fetchPageBodyText(item.page.id);
-      const content = [item.memo, bodyText].filter(Boolean).join('\n\n');
+      try {
+        if (item.mode === 'HTML배포') {
+          if (!item.htmlFile) {
+            console.warn(`HTML파일이 첨부되지 않아 건너뜁니다: ${item.rawTitle || item.page.id}`);
+            continue;
+          }
 
-      if (!content) {
-        console.warn(`원문배포 글의 본문과 진료메모가 모두 비어 있어 건너뜁니다: ${item.title}`);
-        continue;
+          const slug = sanitizeSlug(item.rawSlug || item.htmlFile.name);
+          if (!slug) {
+            console.warn(`파일명을 확인할 수 없어 건너뜁니다: ${item.rawTitle || item.page.id}`);
+            continue;
+          }
+
+          console.log(`HTML 배포 준비: ${slug}.html (${item.htmlFile.name})`);
+          const html = await downloadHtmlFile(item.htmlFile.url);
+          const customTitle = item.rawTitle && item.rawTitle !== '새 칼럼' ? item.rawTitle : '';
+          const headline = customTitle || extractTitleFromHtml(html) || slug;
+          const summary = extractSummaryFromHtml(html, item.memo);
+
+          fs.writeFileSync(path.join('posts', `${slug}.html`), html, 'utf8');
+
+          const noteContent = [item.memo, item.bodyText].filter(Boolean).join('\n\n');
+          if (noteContent) {
+            fs.mkdirSync('naver-drafts', { recursive: true });
+            fs.writeFileSync(path.join('naver-drafts', `${slug}.md`), `# ${headline}\n\n${noteContent}`, 'utf8');
+          }
+
+          updatePostsIndex({
+            slug,
+            category: item.category,
+            today,
+            headline,
+            summary,
+          });
+          updateSitemap({ slug, today });
+
+          processedIds.push(item.page.id);
+          headlines.push(headline);
+          console.log(`HTML 배포 준비 완료: ${slug}.html`);
+        } else {
+          const slug = sanitizeSlug(item.rawSlug);
+          if (!item.rawTitle || !slug) {
+            console.warn(`원문배포 글의 제목 또는 파일명이 비어 있어 건너뜁니다: ${item.page.id}`);
+            continue;
+          }
+
+          const content = [item.memo, item.bodyText].filter(Boolean).join('\n\n');
+          if (!content) {
+            console.warn(`원문배포 글의 본문과 진료메모가 모두 비어 있어 건너뜁니다: ${item.rawTitle}`);
+            continue;
+          }
+
+          console.log(`원문 배포 준비: ${slug}.html (${item.rawTitle})`);
+          const html = buildDirectHtml({
+            title: item.rawTitle,
+            slug,
+            category: item.category,
+            content,
+            today,
+          });
+          const summary = content.replace(/[#>*\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 95);
+
+          fs.writeFileSync(path.join('posts', `${slug}.html`), html, 'utf8');
+          fs.mkdirSync('naver-drafts', { recursive: true });
+          fs.writeFileSync(path.join('naver-drafts', `${slug}.md`), `# ${item.rawTitle}\n\n${content}`, 'utf8');
+          updatePostsIndex({
+            slug,
+            category: item.category,
+            today,
+            headline: item.rawTitle,
+            summary,
+          });
+          updateSitemap({ slug, today });
+
+          processedIds.push(item.page.id);
+          headlines.push(item.rawTitle);
+        }
+      } catch (err) {
+        console.error(`항목 처리 실패(${item.rawTitle || item.page.id}):`, err);
       }
-
-      console.log(`원문 배포 준비: ${item.slug}.html (${item.title})`);
-      const html = buildDirectHtml({
-        title: item.title,
-        slug: item.slug,
-        category: item.category,
-        content,
-        today,
-      });
-      const summary = content.replace(/[#>*\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 95);
-
-      fs.writeFileSync(path.join('posts', `${item.slug}.html`), html, 'utf8');
-      fs.writeFileSync(path.join('naver-drafts', `${item.slug}.md`), `# ${item.title}\n\n${content}`, 'utf8');
-      updatePostsIndex({
-        slug: item.slug,
-        category: item.category,
-        today,
-        headline: item.title,
-        summary,
-      });
-      updateSitemap({ slug: item.slug, today });
-
-      processedIds.push(item.page.id);
-      headlines.push(item.title);
     }
 
     if (processedIds.length === 0) {
-      console.log('본문이 채워진 원문배포 글이 없어 이번 실행을 종료합니다.');
+      console.log('배포할 HTML/원문배포 항목이 없어 종료합니다.');
       writeGithubOutput({ mode: 'none', count: 0 });
       return;
     }
@@ -563,54 +777,66 @@ async function main() {
       mode: 'direct',
       count: processedIds.length,
       headline: headlines.join(' / '),
-      post_mode: '원문배포',
+      post_mode: '직접배포',
     });
-    console.log(`원문배포 준비 완료: 총 ${processedIds.length}건`);
+    console.log(`직접 배포 준비 완료: 총 ${processedIds.length}건`);
     return;
   }
 
-  // 2) 원문배포 글이 없으면 AI(다듬기 우선 -> 생성)로 최대 MAX_POSTS(1)건만 초안 PR 생성
+  // 2) AI 자동 글 작성 일시 중지 체크
+  if (!ENABLE_AI_POSTS) {
+    console.log('HTML배포/원문배포 대기 글이 없고, AI 자동 글 작성은 일시 중지(ENABLE_AI_POSTS=false) 상태입니다. 종료합니다.');
+    writeGithubOutput({ mode: 'none', count: 0 });
+    return;
+  }
+
+  // 3) AI(다듬기 우선 -> 생성)로 최대 MAX_POSTS(1)건 초안 PR 생성
+  fs.mkdirSync('naver-drafts', { recursive: true });
   const processedIds = [];
   const generatedEntries = [];
 
   for (const item of aiItems) {
     if (processedIds.length >= MAX_POSTS) break;
 
-    const bodyText = await fetchPageBodyText(item.page.id);
-    const content = [item.memo, bodyText].filter(Boolean).join('\n\n');
-
-    if (item.mode === '다듬기' && !content) {
-      console.warn(`다듬기 글의 본문이 비어 있어 건너뜁니다: ${item.title}`);
+    const slug = sanitizeSlug(item.rawSlug);
+    if (!item.rawTitle || !slug) {
+      console.warn(`AI 글의 제목 또는 파일명이 비어 있어 건너뜁니다: ${item.page.id}`);
       continue;
     }
 
-    console.log(`[${item.mode}] AI 초안 생성 시작: ${item.slug}.html (${item.title})`);
+    const content = [item.memo, item.bodyText].filter(Boolean).join('\n\n');
+    if (item.mode === '다듬기' && !content) {
+      console.warn(`다듬기 글의 본문이 비어 있어 건너뜁니다: ${item.rawTitle}`);
+      continue;
+    }
+
+    console.log(`[${item.mode}] AI 초안 생성 시작: ${slug}.html (${item.rawTitle})`);
     const result = await generateWithGemini({
-      title: item.title,
-      slug: item.slug,
+      title: item.rawTitle,
+      slug,
       category: item.category,
       content,
       mode: item.mode,
       today,
     });
 
-    const headline = result.headline || item.title;
+    const headline = result.headline || item.rawTitle;
     const summary = result.summary || '';
 
-    fs.writeFileSync(path.join('posts', `${item.slug}.html`), result.html, 'utf8');
-    fs.writeFileSync(path.join('naver-drafts', `${item.slug}.md`), result.naverMarkdown, 'utf8');
+    fs.writeFileSync(path.join('posts', `${slug}.html`), result.html, 'utf8');
+    fs.writeFileSync(path.join('naver-drafts', `${slug}.md`), result.naverMarkdown, 'utf8');
     updatePostsIndex({
-      slug: item.slug,
+      slug,
       category: item.category,
       today,
       headline,
       summary,
     });
-    updateSitemap({ slug: item.slug, today });
+    updateSitemap({ slug, today });
 
     processedIds.push(item.page.id);
-    generatedEntries.push({ slug: item.slug, mode: item.mode, headline, summary });
-    console.log(`[${item.mode}] AI 초안 생성 완료: ${item.slug}.html`);
+    generatedEntries.push({ slug, mode: item.mode, headline, summary });
+    console.log(`[${item.mode}] AI 초안 생성 완료: ${slug}.html`);
   }
 
   if (processedIds.length === 0) {
@@ -627,7 +853,7 @@ async function main() {
   const prBody = [
     '@Parkeuikeun',
     '',
-    '오늘 노션에 **원문배포** 대기 글이 없어 AI로 칼럼 초안을 생성했습니다. 아래 내용을 확인하시고 **Merge pull request** 버튼을 누르면 홈페이지에 반영됩니다.',
+    '오늘 노션에 **HTML배포/원문배포** 대기 글이 없어 AI로 칼럼 초안을 생성했습니다. 아래 내용을 확인하시고 **Merge pull request** 버튼을 누르면 홈페이지에 반영됩니다.',
     '',
     `- **작성 방식:** ${first.mode}`,
     `- **제목:** ${first.headline}`,
