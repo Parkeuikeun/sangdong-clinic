@@ -1,0 +1,75 @@
+/* theme.css — 상동경희부부한의원 공통 컬러·타이포 변수 */
+:root {
+  --bg-main: #FFFFFF;
+  --bg-ivory: #FAF8F4;
+  --bg-ivory-deep: #F2EDE4;
+  --color-sage: #5E7A68;
+  --color-sage-hover: #4C6555;
+  --color-sage-light: #6B8874;
+  --color-sage-soft: #EEF3F0;
+  --color-gold: #C2A878;
+  --color-gold-soft: #F7F2E7;
+  --color-gold-border: #DFD2B8;
+  --color-border: #E8E2D7;
+  --text-primary: #2B2E2C;
+  --text-secondary: #585F5A;
+  --text-muted: #767D78;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+}
+
+/* 기존 개별 칼럼에 남아 있을 수 있는 다크 네이비 요소 자동 밝은 톤 보정 */
+.clinic-header,
+header {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--text-primary);
+}
+
+.article-hero,
+.post-hero {
+  background: linear-gradient(180deg, var(--bg-ivory) 0%, var(--bg-main) 100%);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.badge-category {
+  background-color: var(--color-sage-soft);
+  color: var(--color-sage);
+}
+
+.badge-herbal {
+  background-color: var(--color-gold-soft);
+  color: #856C40;
+  border: 1px solid var(--color-gold-border);
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  background-color: var(--bg-ivory);
+  color: var(--text-secondary);
+  border: 1px solid var(--color-border);
+}
+
+.cta-box,
+.callout-box {
+  background-color: var(--bg-ivory);
+  border: 1px solid var(--color-gold-border);
+  border-left: 4px solid var(--color-sage);
+  border-radius: 14px;
+}
+
+.btn-primary {
+  background-color: var(--color-sage);
+  color: #FFFFFF;
+}
+.btn-primary:hover {
+  background-color: var(--color-sage-hover);
+}
