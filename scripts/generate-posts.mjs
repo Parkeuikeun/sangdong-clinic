@@ -7,16 +7,66 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const MAX_POSTS = Number(process.env.MAX_POSTS || '1');
 const SITE_URL = 'https://sangdong-clinic.khbb.workers.dev';
-
-if (!NOTION_TOKEN || !NOTION_DATABASE_ID) {
-  console.error('필수 환경변수(NOTION_TOKEN, NOTION_DATABASE_ID)가 누락되었습니다.');
-  process.exit(1);
-}
+const TEMP_DIR = process.env.RUNNER_TEMP || '/tmp';
+const PROCESSED_FILE = path.join(TEMP_DIR, 'processed-pages.json');
+const PR_BODY_FILE = path.join(TEMP_DIR, 'pr-body.md');
 
 const getTodayKST = () => {
   const now = new Date(Date.now() + 9 * 60 * 60 * 1000);
   return now.toISOString().slice(0, 10);
 };
+
+function writeGithubOutput(values) {
+  const outPath = process.env.GITHUB_OUTPUT;
+  if (!outPath) return;
+  const lines = Object.entries(values).map(([k, v]) => {
+    const clean = String(v ?? '').replace(/\r?\n/g, ' ').trim();
+    return `${k}=${clean}`;
+  });
+  fs.appendFileSync(outPath, `${lines.join('\n')}\n`, 'utf8');
+}
+
+function saveProcessedPages(status, pageIds) {
+  fs.mkdirSync(TEMP_DIR, { recursive: true });
+  fs.writeFileSync(PROCESSED_FILE, JSON.stringify({ status, pageIds }), 'utf8');
+}
+
+async function markNotionStatus(pageId, statusName) {
+  const res = await fetch(`https://api.notion.com/v1/pages/${pageId}`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${NOTION_TOKEN}`,
+      'Notion-Version': '2022-06-28',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      properties: {
+        상태: { select: { name: statusName } },
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    console.warn(`Notion 상태 변경 실패(${pageId} -> ${statusName}): ${res.status} ${await res.text()}`);
+  } else {
+    console.log(`Notion 상태 변경 완료: ${pageId} -> ${statusName}`);
+  }
+}
+
+async function runMarkStatusOnly() {
+  if (!NOTION_TOKEN) {
+    console.error('NOTION_TOKEN 환경변수가 누락되었습니다.');
+    process.exit(1);
+  }
+  if (!fs.existsSync(PROCESSED_FILE)) {
+    console.log('상태 변경 대상 파일이 없습니다.');
+    return;
+  }
+  const { status, pageIds } = JSON.parse(fs.readFileSync(PROCESSED_FILE, 'utf8'));
+  for (const pageId of pageIds || []) {
+    await markNotionStatus(pageId, status);
+  }
+}
 
 async function fetchWaitingPages() {
   const res = await fetch(`https://api.notion.com/v1/databases/${NOTION_DATABASE_ID}/query`, {
@@ -32,7 +82,7 @@ async function fetchWaitingPages() {
         select: { equals: '대기' },
       },
       sorts: [{ property: '발행예정일', direction: 'ascending' }],
-      page_size: MAX_POSTS,
+      page_size: 100,
     }),
   });
 
@@ -85,26 +135,6 @@ async function fetchPageBodyText(pageId) {
   }
 
   return lines.join('\n\n').trim();
-}
-
-async function markNotionAsReviewing(pageId) {
-  const res = await fetch(`https://api.notion.com/v1/pages/${pageId}`, {
-    method: 'PATCH',
-    headers: {
-      Authorization: `Bearer ${NOTION_TOKEN}`,
-      'Notion-Version': '2022-06-28',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      properties: {
-        상태: { select: { name: '검토중' } },
-      },
-    }),
-  });
-
-  if (!res.ok) {
-    console.warn(`Notion 상태 변경 실패(${pageId}): ${res.status}`);
-  }
 }
 
 function extractText(prop) {
@@ -191,7 +221,7 @@ function buildDirectHtml({ title, slug, category, content, today }) {
   <meta property="og:type" content="article" />
   <meta property="og:url" content="${SITE_URL}/posts/${slug}.html" />
   <meta property="og:image" content="${SITE_URL}/og-image.jpg" />
-  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+  <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>
   <style>
     :root {
       --bg: #faf9f6; --card: #ffffff; --text: #162330;
@@ -300,7 +330,7 @@ async function generateWithGemini({ title, slug, category, content, mode, today 
     mode === '다듬기'
       ? `
 [작업 모드: 원장님 초안 다듬기(윤문)]
-- 아래 [원장님 초안]의 의학적 주장, 진단 포인트, 흐름을 임의로 바꾸거나 없는 처방·수치·논문을 절대 추가하지 마라.
+- 아래 [입력 자료]의 의학적 주장, 진단 포인트, 흐름을 임의로 바꾸거나 없는 처방·수치·논문을 절대 추가하지 마라.
 - 문장 호흡, 소제목 구조, 모바일 가독성, HTML 디자인(요약 박스·정리 표·FAQ는 원문 근거 내에서만), SEO/GEO 메타 태그만 깔끔하게 다듬어라.
 `
       : `
@@ -370,7 +400,12 @@ ${content}
   const data = await res.json();
   const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!rawText) throw new Error('Gemini 응답이 비어 있습니다.');
-  return JSON.parse(rawText);
+
+  const cleaned = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '');
+  return JSON.parse(cleaned);
 }
 
 function updatePostsIndex({ slug, category, today, headline, summary }) {
@@ -434,16 +469,24 @@ function updateSitemap({ slug, today }) {
 }
 
 async function main() {
-  const pages = await fetchWaitingPages();
-  if (pages.length === 0) {
-    console.log('노션에 대기 상태인 글이 없습니다. 종료합니다.');
+  if (process.argv.includes('--mark-status')) {
+    await runMarkStatusOnly();
     return;
   }
 
-  const today = getTodayKST();
-  fs.mkdirSync('posts', { recursive: true });
-  fs.mkdirSync('naver-drafts', { recursive: true });
+  if (!NOTION_TOKEN || !NOTION_DATABASE_ID) {
+    console.error('필수 환경변수(NOTION_TOKEN, NOTION_DATABASE_ID)가 누락되었습니다.');
+    process.exit(1);
+  }
 
+  const pages = await fetchWaitingPages();
+  if (pages.length === 0) {
+    console.log('노션에 대기 상태인 글이 없습니다. 종료합니다.');
+    writeGithubOutput({ mode: 'none', count: 0 });
+    return;
+  }
+
+  const items = [];
   for (const page of pages) {
     const props = page.properties;
     const title = extractText(props['제목']);
@@ -451,42 +494,167 @@ async function main() {
     const category = extractText(props['카테고리']) || '자율신경';
     const mode = extractText(props['작성방식']) || '생성';
     const memo = extractText(props['진료메모']);
-    const bodyText = await fetchPageBodyText(page.id);
-    const content = [memo, bodyText].filter(Boolean).join('\n\n');
 
     if (!title || !slug) {
       console.warn(`제목 또는 파일명이 비어 있어 건너뜁니다: ${page.id}`);
       continue;
     }
 
-    if (mode === '원문배포') {
-      console.log(`원문 배포 시작: ${slug}.html (${title})`);
-      const html = buildDirectHtml({ title, slug, category, content, today });
+    items.push({ page, title, slug, category, mode, memo });
+  }
+
+  const directItems = items.filter((item) => item.mode === '원문배포');
+  const aiItems = [
+    ...items.filter((item) => item.mode === '다듬기'),
+    ...items.filter((item) => item.mode !== '원문배포' && item.mode !== '다듬기'),
+  ];
+
+  const today = getTodayKST();
+  fs.mkdirSync('posts', { recursive: true });
+  fs.mkdirSync('naver-drafts', { recursive: true });
+
+  // 1) 원문배포 글이 1개 이상 있으면 모두 즉시 배포 (AI 호출 생략)
+  if (directItems.length > 0) {
+    const processedIds = [];
+    const headlines = [];
+
+    for (const item of directItems) {
+      const bodyText = await fetchPageBodyText(item.page.id);
+      const content = [item.memo, bodyText].filter(Boolean).join('\n\n');
+
+      if (!content) {
+        console.warn(`원문배포 글의 본문과 진료메모가 모두 비어 있어 건너뜁니다: ${item.title}`);
+        continue;
+      }
+
+      console.log(`원문 배포 준비: ${item.slug}.html (${item.title})`);
+      const html = buildDirectHtml({
+        title: item.title,
+        slug: item.slug,
+        category: item.category,
+        content,
+        today,
+      });
       const summary = content.replace(/[#>*\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 95);
 
-      fs.writeFileSync(path.join('posts', `${slug}.html`), html, 'utf8');
-      fs.writeFileSync(path.join('naver-drafts', `${slug}.md`), `# ${title}\n\n${content}`, 'utf8');
-      updatePostsIndex({ slug, category, today, headline: title, summary });
-      updateSitemap({ slug, today });
-    } else {
-      console.log(`[${mode}] 실행 시작: ${slug}.html (${title})`);
-      const result = await generateWithGemini({ title, slug, category, content, mode, today });
-
-      fs.writeFileSync(path.join('posts', `${slug}.html`), result.html, 'utf8');
-      fs.writeFileSync(path.join('naver-drafts', `${slug}.md`), result.naverMarkdown, 'utf8');
+      fs.writeFileSync(path.join('posts', `${item.slug}.html`), html, 'utf8');
+      fs.writeFileSync(path.join('naver-drafts', `${item.slug}.md`), `# ${item.title}\n\n${content}`, 'utf8');
       updatePostsIndex({
-        slug,
-        category,
+        slug: item.slug,
+        category: item.category,
         today,
-        headline: result.headline || title,
-        summary: result.summary || '',
+        headline: item.title,
+        summary,
       });
-      updateSitemap({ slug, today });
+      updateSitemap({ slug: item.slug, today });
+
+      processedIds.push(item.page.id);
+      headlines.push(item.title);
     }
 
-    await markNotionAsReviewing(page.id);
-    console.log(`처리 완료: ${slug}.html (${mode})`);
+    if (processedIds.length === 0) {
+      console.log('본문이 채워진 원문배포 글이 없어 이번 실행을 종료합니다.');
+      writeGithubOutput({ mode: 'none', count: 0 });
+      return;
+    }
+
+    saveProcessedPages('발행완료', processedIds);
+    writeGithubOutput({
+      mode: 'direct',
+      count: processedIds.length,
+      headline: headlines.join(' / '),
+      post_mode: '원문배포',
+    });
+    console.log(`원문배포 준비 완료: 총 ${processedIds.length}건`);
+    return;
   }
+
+  // 2) 원문배포 글이 없으면 AI(다듬기 우선 -> 생성)로 최대 MAX_POSTS(1)건만 초안 PR 생성
+  const processedIds = [];
+  const generatedEntries = [];
+
+  for (const item of aiItems) {
+    if (processedIds.length >= MAX_POSTS) break;
+
+    const bodyText = await fetchPageBodyText(item.page.id);
+    const content = [item.memo, bodyText].filter(Boolean).join('\n\n');
+
+    if (item.mode === '다듬기' && !content) {
+      console.warn(`다듬기 글의 본문이 비어 있어 건너뜁니다: ${item.title}`);
+      continue;
+    }
+
+    console.log(`[${item.mode}] AI 초안 생성 시작: ${item.slug}.html (${item.title})`);
+    const result = await generateWithGemini({
+      title: item.title,
+      slug: item.slug,
+      category: item.category,
+      content,
+      mode: item.mode,
+      today,
+    });
+
+    const headline = result.headline || item.title;
+    const summary = result.summary || '';
+
+    fs.writeFileSync(path.join('posts', `${item.slug}.html`), result.html, 'utf8');
+    fs.writeFileSync(path.join('naver-drafts', `${item.slug}.md`), result.naverMarkdown, 'utf8');
+    updatePostsIndex({
+      slug: item.slug,
+      category: item.category,
+      today,
+      headline,
+      summary,
+    });
+    updateSitemap({ slug: item.slug, today });
+
+    processedIds.push(item.page.id);
+    generatedEntries.push({ slug: item.slug, mode: item.mode, headline, summary });
+    console.log(`[${item.mode}] AI 초안 생성 완료: ${item.slug}.html`);
+  }
+
+  if (processedIds.length === 0) {
+    console.log('처리할 AI 대기 글이 없습니다. 종료합니다.');
+    writeGithubOutput({ mode: 'none', count: 0 });
+    return;
+  }
+
+  const first = generatedEntries[0];
+  const fileList = generatedEntries
+    .map((e) => `- \`posts/${e.slug}.html\` (${e.mode})\n- \`naver-drafts/${e.slug}.md\``)
+    .join('\n');
+
+  const prBody = [
+    '@Parkeuikeun',
+    '',
+    '오늘 노션에 **원문배포** 대기 글이 없어 AI로 칼럼 초안을 생성했습니다. 아래 내용을 확인하시고 **Merge pull request** 버튼을 누르면 홈페이지에 반영됩니다.',
+    '',
+    `- **작성 방식:** ${first.mode}`,
+    `- **제목:** ${first.headline}`,
+    first.summary ? `- **요약:** ${first.summary}` : '',
+    '',
+    '### 생성된 파일',
+    fileList,
+    '',
+    '### 원장님 최종 확인 체크리스트',
+    '- [ ] 의학적 내용 정확성 및 진료 기준 확인',
+    '- [ ] 의료법 위반 소지(과장·단정·비교 표현) 없는지 확인',
+    '- [ ] `posts/파일명.html`, `posts/index.html`, `sitemap.xml` 변경 내용 확인',
+    '- [ ] 네이버 블로그 병행 원고는 `naver-drafts/` 폴더에서 복사해 사용',
+  ]
+    .filter((line) => line !== undefined)
+    .join('\n');
+
+  fs.mkdirSync(TEMP_DIR, { recursive: true });
+  fs.writeFileSync(PR_BODY_FILE, prBody, 'utf8');
+
+  saveProcessedPages('검토중', processedIds);
+  writeGithubOutput({
+    mode: 'pr',
+    count: processedIds.length,
+    headline: first.headline,
+    post_mode: first.mode,
+  });
 }
 
 main().catch((err) => {
