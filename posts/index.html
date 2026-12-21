@@ -33,8 +33,8 @@
       "telephone": "032-205-0058",
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "경기도 부천시 상동로 105 현해프라자 301호",
-        "addressLocality": "부천시",
+        "streetAddress": "상동로 105, 현해프라자 301호",
+        "addressLocality": "부천시 원미구",
         "addressRegion": "경기도",
         "addressCountry": "KR"
       }
@@ -426,6 +426,7 @@
       padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
       gap: 10px;
       z-index: 30;
+      justify-content: center;
     }
     .fixed-bar a {
       flex: 1;
@@ -437,7 +438,6 @@
       font-weight: 700;
       font-size: 15px;
     }
-    .fixed-bar { justify-content: center; }
     .btn-call { background: #f1f3f5; color: var(--ink); }
     .btn-book { background: var(--accent); color: #ffffff; }
 
@@ -489,7 +489,7 @@
           <button type="button" class="source-btn" data-source="site" aria-pressed="false">홈페이지</button>
           <button type="button" class="source-btn" data-source="blog" aria-pressed="false">네이버 블로그</button>
         </div>
-        <p class="result-count" id="post-count" aria-live="polite">총 6개의 글</p>
+        <p class="result-count" id="post-count" aria-live="polite">총 5개의 글</p>
       </div>
     </section>
 
@@ -515,17 +515,17 @@
             <span class="badge badge-site">홈페이지 칼럼</span>
             <span class="badge badge-cat">자율신경</span>
           </div>
-          <span class="card-date">2026.12</span>
+          <span class="card-date">2026.12.21</span>
         </div>
-        <h2>자율신경실조증, 왜 검사에선 정상이라고 나올까요?</h2>
-        <p>과각성·항진, 전환·조절 불안정, 저하·소진의 3가지 작동 패턴과 5대 증상 계통으로 이해하는 원인과 접근 기준을 정리했습니다.</p>
+        <h2>검사 정상인데 계속 불편한 이유: 자율신경실조증 3패턴·5계통 임상 분류</h2>
+        <p>장기 설비와 자동 제어반의 차이로 살펴보는 자율신경실조증. 3가지 작동 패턴, 5가지 신체 계통 분류, 우선 감별 신호와 한방 진료 기준을 정리했습니다.</p>
         <div class="card-foot">
           <span class="author-label">박의근 원장</span>
           <span>칼럼 읽기 →</span>
         </div>
       </a>
 
-      <!-- 2. 홈페이지 칼럼: 자율신경 심장·호흡형 -->
+      <!-- 2. 홈페이지 칼럼: 자율신경 심장·호흡형 (autonomic-01.html 파일 업로드 후 아래 주석 해제)
       <a href="autonomic-01.html" class="post-card" data-category="자율신경" data-source="site">
         <div class="card-top">
           <div class="card-badges">
@@ -541,6 +541,7 @@
           <span>칼럼 읽기 →</span>
         </div>
       </a>
+      -->
 
       <!-- 3. 네이버 블로그: 출산 후 한약 (발행 후 개별 글 URL로 교체) -->
       <a href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener noreferrer" class="post-card" data-category="여성·산후" data-source="blog">
@@ -624,15 +625,14 @@
 
     <footer>
       <strong>상동경희부부한의원</strong> | 대표원장 박의근 (한방내과 전문의)<br>
-      경기도 부천시 상동로 105 현해프라자 301호 (상동역 6번출구 30m)<br>
-      전화 032-205-0058 · 평일 매일 밤 9시 야간진료
+      경기도 부천시 원미구 상동로 105 현해프라자 301호 (상동역 6번출구 30m · 지하주차장 90분 지원)<br>
+      전화 032-205-0058 · 평일 밤 9시 야간진료 (접수 마감 8시) · 토요일 오후 3시 (접수 마감 2시 20분)
     </footer>
   </main>
 
   <div class="fixed-bar">
     <a href="tel:032-205-0058" class="btn-call">전화 문의</a>
-    <!-- 실제 상동경희부부한의원 네이버 예약 링크로 교체해 사용하세요 -->
-    <a href="https://m.booking.naver.com/" target="_blank" rel="noopener noreferrer" class="btn-book">네이버 예약</a>
+    <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="btn-book">네이버 예약</a>
   </div>
 
   <script>
