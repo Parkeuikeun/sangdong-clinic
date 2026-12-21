@@ -2,8 +2,8 @@ name: Daily Notion to Blog PR
 
 on:
   schedule:
-    # UTC 22:00 = 한국시간(KST) 매일 오전 7:00
-    - cron: '0 22 * * *'
+    # UTC 14:00 = 한국시간(KST) 매일 오후 11:00 (23:00)
+    - cron: '0 14 * * *'
   workflow_dispatch: # GitHub Actions 탭에서 수동 실행 테스트 가능
 
 permissions:
@@ -22,29 +22,88 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Generate posts from Notion via Gemini
+      - name: Generate or prepare posts from Notion
+        id: generate
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: 'gemini-3.5-flash-lite'
-          MAX_POSTS: '2'
+          MAX_POSTS: '1'
         run: node scripts/generate-posts.mjs
 
+      # 1) 원문배포 글이 있을 때: main에 바로 커밋·푸시 (자동 배포)
+      - name: Commit and push direct posts to main
+        if: steps.generate.outputs.mode == 'direct'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add posts sitemap.xml naver-drafts
+          if git diff --cached --quiet; then
+            echo "변경된 파일이 없습니다."
+            exit 0
+          fi
+          git commit -m "chore: 노션 원문배포 칼럼 자동 발행 (${{ steps.generate.outputs.count }}건)"
+          git push origin HEAD:main
+
+      - name: Mark Notion pages as published
+        if: steps.generate.outputs.mode == 'direct'
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: node scripts/generate-posts.mjs --mark-status
+
+      # 2) 원문배포 글이 없을 때: AI 1편 작성 후 PR 생성 + 검토 요청 알림
       - name: Create Pull Request for Review
+        id: cpr
+        if: steps.generate.outputs.mode == 'pr'
         uses: peter-evans/create-pull-request@v6
         with:
-          commit-message: 'chore: 노션 연동 일일 진료 칼럼 자동 초안 생성'
+          commit-message: 'chore: 노션 연동 일일 진료 칼럼 AI 초안 생성'
           branch: auto/daily-posts
           delete-branch: true
-          title: '[검토 요청] 오늘의 진료 칼럼 자동 생성 초안'
-          body: |
-            노션 `대기` 상태의 메모를 바탕으로 생성된 칼럼 초안입니다.
+          title: '[검토 요청] 오늘의 진료 칼럼 AI 초안 - ${{ steps.generate.outputs.headline }}'
+          body-path: ${{ runner.temp }}/pr-body.md
+          reviewers: Parkeuikeun
 
-            ### 원장님 최종 확인 체크리스트
-            - [ ] 의학적 내용 정확성 및 진료 기준 확인
-            - [ ] 의료법 위반 소지(과장·단정·비교 표현) 없는지 확인
-            - [ ] `posts/파일명.html`, `posts/index.html`, `sitemap.xml` 변경 내용 확인
-            - [ ] 네이버 블로그 병행 원고는 `naver-drafts/` 폴더에서 복사해 사용
+      - name: Mark Notion page as reviewing
+        if: steps.generate.outputs.mode == 'pr' && steps.cpr.outputs.pull-request-url != ''
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: node scripts/generate-posts.mjs --mark-status
 
-            이상이 없으면 아래 **Merge pull request** 버튼을 눌러 배포해 주세요.
+      # 선택: 텔레그램 Secrets가 등록되어 있으면 스마트폰 푸시 알림 발송
+      - name: Send Telegram confirmation alert (optional)
+        if: steps.generate.outputs.mode == 'pr' && steps.cpr.outputs.pull-request-url != ''
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
+          POST_HEADLINE: ${{ steps.generate.outputs.headline }}
+          POST_MODE: ${{ steps.generate.outputs.post_mode }}
+        run: |
+          node -e '
+            const { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, PR_URL, POST_HEADLINE, POST_MODE } = process.env;
+            if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+              console.log("텔레그램 시크릿 미설정 — GitHub 알림으로 대체합니다.");
+              process.exit(0);
+            }
+            const text = [
+              "[상동경희부부한의원] 오늘의 AI 칼럼 초안이 준비되었습니다.",
+              `방식: ${POST_MODE}`,
+              `제목: ${POST_HEADLINE}`,
+              `검토·배포 링크: ${PR_URL}`,
+              "내용 확인 후 Merge pull request 버튼을 누르면 홈페이지에 반영됩니다."
+            ].join("\n");
+            fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text })
+            }).then(async (res) => {
+              if (!res.ok) throw new Error(await res.text());
+              console.log("텔레그램 알림 전송 완료");
+            }).catch((err) => {
+              console.error("텔레그램 알림 실패:", err);
+              process.exit(1);
+            });
+          '
