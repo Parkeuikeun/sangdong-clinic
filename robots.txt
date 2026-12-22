@@ -1,22 +1,58 @@
 User-agent: *
 Allow: /
+Disallow: /posts/template.html
 
-# OpenAI (ChatGPT 검색 및 학습 봇)
+# OpenAI (ChatGPT 검색·실시간 브라우징·학습 봇)
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /posts/template.html
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /posts/template.html
+
 User-agent: GPTBot
 Allow: /
+Disallow: /posts/template.html
 
 # Anthropic (Claude)
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /posts/template.html
+
+User-agent: Claude-User
+Allow: /
+Disallow: /posts/template.html
+
 User-agent: ClaudeBot
 Allow: /
+Disallow: /posts/template.html
 
 # Perplexity
 User-agent: PerplexityBot
 Allow: /
+Disallow: /posts/template.html
 
-# Google AI (Gemini 등)
+# Google & Apple AI
+User-agent: Googlebot
+Allow: /
+Disallow: /posts/template.html
+
 User-agent: Google-Extended
 Allow: /
+Disallow: /posts/template.html
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /posts/template.html
+
+# Naver & Bing (ChatGPT 검색 색인 연동)
+User-agent: Yeti
+Allow: /
+Disallow: /posts/template.html
+
+User-agent: Bingbot
+Allow: /
+Disallow: /posts/template.html
 
 Sitemap: https://khbbclinic.com/sitemap.xml
