@@ -4,37 +4,84 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- ▼ 글마다 바꿀 부분 ① : 제목과 한 줄 요약 ▼ -->
+  <!-- ▼ 글마다 바꿀 부분 ① : 제목, 요약, URL(파일명) ▼ -->
   <title>글 제목을 입력하세요 | 상동경희부부한의원</title>
   <meta name="description" content="검색 결과와 카톡 미리보기에 보일 1~2줄 요약을 입력하세요.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://khbbclinic.com/posts/파일명.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="상동경희부부한의원">
+  <meta property="og:url" content="https://khbbclinic.com/posts/파일명.html">
   <meta property="og:title" content="글 제목을 입력하세요 | 상동경희부부한의원">
   <meta property="og:description" content="카톡 미리보기에 보일 1~2줄 요약을 입력하세요.">
   <meta property="og:image" content="https://khbbclinic.com/og-image.jpg">
-  <meta property="og:type" content="article">
 
-  <!-- 검색/AI 노출용 구조화 데이터 (제목·설명·날짜만 수정) -->
+  <!-- 검색/AI 노출용 구조화 데이터 (제목·설명·URL·날짜·FAQ 수정) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "MedicalWebPage",
-    "headline": "글 제목을 입력하세요",
-    "description": "글 한 줄 요약을 입력하세요.",
-    "datePublished": "2026-12-18",
-    "author": {
-      "@type": "Physician",
-      "name": "박의근",
-      "medicalSpecialty": "한방내과"
-    },
-    "publisher": {
-      "@type": "MedicalClinic",
-      "name": "상동경희부부한의원",
-      "telephone": "032-205-0058",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "경기도 부천시 상동로 105 현해프라자 301호",
-        "addressLocality": "부천시"
+    "@graph": [
+      {
+        "@type": "MedicalWebPage",
+        "@id": "https://khbbclinic.com/posts/파일명.html#webpage",
+        "url": "https://khbbclinic.com/posts/파일명.html",
+        "mainEntityOfPage": "https://khbbclinic.com/posts/파일명.html",
+        "inLanguage": "ko-KR",
+        "headline": "글 제목을 입력하세요",
+        "description": "글 한 줄 요약을 입력하세요.",
+        "image": "https://khbbclinic.com/og-image.jpg",
+        "datePublished": "2026-12-22",
+        "dateModified": "2026-12-22",
+        "author": {
+          "@type": "Physician",
+          "@id": "https://khbbclinic.com/#physician",
+          "name": "박의근",
+          "jobTitle": "대표원장 / 한방내과 전문의",
+          "medicalSpecialty": "Internal Medicine"
+        },
+        "reviewedBy": {
+          "@id": "https://khbbclinic.com/#physician"
+        },
+        "publisher": {
+          "@type": "MedicalClinic",
+          "@id": "https://khbbclinic.com/#clinic",
+          "name": "상동경희부부한의원",
+          "url": "https://khbbclinic.com/",
+          "telephone": "+82-32-205-0058",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "상동로 105, 현해프라자 3층 301호",
+            "addressLocality": "부천시 원미구",
+            "addressRegion": "경기도",
+            "postalCode": "14543",
+            "addressCountry": "KR"
+          }
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "이 글 주제와 관련해 환자가 가장 자주 묻는 질문 1을 입력하세요.",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "명확하고 간결한 답변 1을 2~3문장으로 입력하세요."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "이 글 주제와 관련해 환자가 자주 묻는 질문 2를 입력하세요.",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "명확하고 간결한 답변 2를 2~3문장으로 입력하세요."
+            }
+          }
+        ]
       }
-    }
+    ]
   }
   </script>
 
@@ -44,7 +91,7 @@
       --card: #ffffff;
       --ink: #162330;
       --muted: #5a6573;
-      --accent: #5a8a3c;
+      --accent: #5e7a68;
       --border: #e6e3dc;
     }
     * { box-sizing: border-box; }
@@ -95,7 +142,7 @@
     }
     .category {
       display: inline-block;
-      background: #eef4ea;
+      background: #eef3f0;
       color: var(--accent);
       font-size: 12px;
       font-weight: 700;
@@ -114,7 +161,28 @@
       color: var(--muted);
       padding-bottom: 20px;
       border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .summary-box {
+      background: #f6f8f6;
+      border: 1px solid #d7e2da;
+      border-radius: 12px;
+      padding: 18px 20px;
       margin-bottom: 28px;
+    }
+    .summary-box strong {
+      display: block;
+      font-size: 14px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .summary-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14.5px;
+    }
+    .summary-box li {
+      margin-bottom: 4px;
     }
     .content h2 {
       font-size: 20px;
@@ -142,11 +210,52 @@
       border-radius: 10px;
       margin: 18px 0;
     }
+    .faq-box {
+      margin-top: 36px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .faq-box h2 {
+      font-size: 19px;
+      margin: 0 0 16px;
+    }
+    .faq-item {
+      background: #faf9f6;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .faq-item h3 {
+      font-size: 15.5px;
+      margin: 0 0 6px;
+      color: var(--ink);
+    }
+    .faq-item p {
+      font-size: 14.5px;
+      margin: 0;
+      color: var(--muted);
+    }
+    .author-box {
+      margin-top: 32px;
+      padding: 18px 20px;
+      background: #faf8f4;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .author-box strong {
+      display: block;
+      color: var(--ink);
+      font-size: 14.5px;
+      margin-bottom: 4px;
+    }
     .cta-box {
-      margin-top: 40px;
+      margin-top: 28px;
       padding: 24px;
-      background: #f5f7f3;
-      border: 1px solid #dce5d5;
+      background: #eef3f0;
+      border: 1px solid #d5e0d8;
       border-radius: 12px;
       text-align: center;
     }
@@ -197,8 +306,8 @@
 <body>
   <header>
     <div class="header-inner">
-      <a href="../index.html" class="brand">상동경희부부한의원</a>
-      <a href="../index.html" class="back-link">← 홈으로</a>
+      <a href="/" class="brand">상동경희부부한의원</a>
+      <a href="/posts/index.html" class="back-link">← 전체 칼럼</a>
     </div>
   </header>
 
@@ -207,13 +316,23 @@
       <!-- ▼ 글마다 바꿀 부분 ② : 카테고리, 제목, 날짜 ▼ -->
       <span class="category">자율신경 클리닉</span>
       <h1>글 제목을 입력하세요</h1>
-      <div class="meta">작성: 박의근 원장 (한방내과 전문의) · 2026.12.18</div>
+      <div class="meta">작성 및 의학 감수: 박의근 대표원장 (경희의료원 한방내과 전문의) · 발행 2026.12.22</div>
+
+      <!-- AI 검색 인용률을 높이는 핵심 요약 박스 -->
+      <div class="summary-box">
+        <strong>이 글의 핵심 요약</strong>
+        <ul>
+          <li>핵심 결론 1을 한 문장으로 요약하세요.</li>
+          <li>핵심 결론 2를 한 문장으로 요약하세요.</li>
+          <li>한의원 진료가 도움이 되는 기준을 한 문장으로 요약하세요.</li>
+        </ul>
+      </div>
 
       <!-- ▼ 글마다 바꿀 부분 ③ : 본문 내용 ▼ -->
       <div class="content">
         <p>여기에 첫 문단을 작성하세요.</p>
 
-        <h2>소제목 1</h2>
+        <h2>소제목 1 (환자 질문형 소제목 권장)</h2>
         <p>여기에 본문 문단을 작성하세요.</p>
 
         <ul>
@@ -226,16 +345,37 @@
       </div>
       <!-- ▲ 본문 내용 끝 ▲ -->
 
+      <!-- 글 주제별 자주 묻는 질문 (JSON-LD FAQPage와 내용 일치) -->
+      <section class="faq-box">
+        <h2>자주 묻는 질문</h2>
+        <div class="faq-item">
+          <h3>Q. 이 글 주제와 관련해 환자가 가장 자주 묻는 질문 1을 입력하세요.</h3>
+          <p>명확하고 간결한 답변 1을 2~3문장으로 입력하세요.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Q. 이 글 주제와 관련해 환자가 자주 묻는 질문 2를 입력하세요.</h3>
+          <p>명확하고 간결한 답변 2를 2~3문장으로 입력하세요.</p>
+        </div>
+      </section>
+
+      <!-- 작성자 신뢰(E-E-A-T) 및 의료법 안내 -->
+      <aside class="author-box">
+        <strong>작성자: 박의근 대표원장 (상동경희부부한의원)</strong>
+        경희대학교 한의학과 졸업 · 경희의료원 한방내과 전문의 · 가천대학교 한의학과 겸임교수 역임<br>
+        경기도 부천시 원미구 상동로 105 현해프라자 3층 (상동역 6번출구 30m) · 032-205-0058<br>
+        ※ 본 글은 일반적인 의학 정보이며, 개인별 정확한 진단과 치료 계획은 내원 상담을 통해 결정됩니다.
+      </aside>
+
       <div class="cta-box">
-        <p>증상이 오래되거나 원인이 궁금하시다면 편하게 상담받아 보세요.</p>
-        <a href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener" class="cta-btn">공식 블로그에서 더 보기</a>
+        <p>증상이 오래되거나 원인이 궁금하시다면 한방내과 전문의와 편하게 상담해 보세요.</p>
+        <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="cta-btn">네이버로 1분 초진 예약하기 ↗</a>
       </div>
     </article>
   </main>
 
   <div class="fixed-bar">
     <a href="tel:032-205-0058" class="btn-call">전화 문의</a>
-    <a href="https://m.booking.naver.com/" target="_blank" rel="noopener" class="btn-book">네이버 예약</a>
+    <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="btn-book">네이버 예약</a>
   </div>
 </body>
 </html>
