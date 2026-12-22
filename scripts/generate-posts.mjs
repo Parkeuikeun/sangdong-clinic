@@ -7,7 +7,7 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const ENABLE_AI_POSTS = String(process.env.ENABLE_AI_POSTS || 'false').toLowerCase() === 'true';
 const MAX_POSTS = Number(process.env.MAX_POSTS || '1');
-const SITE_URL = 'https://sangdong-clinic.khbb.workers.dev';
+const SITE_URL = 'https://khbbclinic.com';
 const TEMP_DIR = process.env.RUNNER_TEMP || '/tmp';
 const PROCESSED_FILE = path.join(TEMP_DIR, 'processed-pages.json');
 const PR_BODY_FILE = path.join(TEMP_DIR, 'pr-body.md');
