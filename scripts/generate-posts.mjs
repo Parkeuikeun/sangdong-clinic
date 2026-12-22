@@ -8,6 +8,8 @@ const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const ENABLE_AI_POSTS = String(process.env.ENABLE_AI_POSTS || 'false').toLowerCase() === 'true';
 const MAX_POSTS = Number(process.env.MAX_POSTS || '1');
 const SITE_URL = 'https://khbbclinic.com';
+const BOOKING_URL = 'https://booking.naver.com/booking/13/bizes/263980';
+const CLINIC_PHONE = '032-205-0058';
 const TEMP_DIR = process.env.RUNNER_TEMP || '/tmp';
 const PROCESSED_FILE = path.join(TEMP_DIR, 'processed-pages.json');
 const PR_BODY_FILE = path.join(TEMP_DIR, 'pr-body.md');
@@ -221,7 +223,18 @@ function escapeHtml(str) {
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function renderInlineMarkdown(str) {
+  let safe = escapeHtml(str);
+  safe = safe.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  safe = safe.replace(
+    /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+  );
+  return safe;
 }
 
 function decodeHtmlEntities(str) {
@@ -273,7 +286,7 @@ function extractSummaryFromHtml(html, fallbackMemo) {
   }
 
   if (fallbackMemo) {
-    return fallbackMemo.replace(/[#>*\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 95);
+    return fallbackMemo.replace(/[#>*\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 110);
   }
 
   const cleaned = html
@@ -283,14 +296,171 @@ function extractSummaryFromHtml(html, fallbackMemo) {
   const pMatches = cleaned.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi);
   for (const m of pMatches) {
     const text = stripTags(m[1]);
-    if (text.length >= 15) return text.slice(0, 95);
+    if (text.length >= 15) return text.slice(0, 110);
   }
 
   const mainMatch = cleaned.match(/<(article|main|body)\b[^>]*>([\s\S]*?)<\/\1>/i);
   if (mainMatch) {
-    return stripTags(mainMatch[2]).slice(0, 95);
+    return stripTags(mainMatch[2]).slice(0, 110);
   }
   return '';
+}
+
+// 본문에 Q. / A. 형식의 문답이 있을 때만 FAQ 스키마 추출 (강제 삽입 없음)
+function extractFaqsFromContent(content) {
+  const faqs = [];
+  const lines = String(content || '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  for (let i = 0; i < lines.length; i++) {
+    const qMatch = lines[i].match(/^(?:###\s*)?(?:\*\*)?Q\d*[.:]\s*(.+?)(?:\*\*)?$/i);
+    if (!qMatch) continue;
+    const question = qMatch[1].replace(/\*\*/g, '').trim();
+
+    const answerParts = [];
+    for (let j = i + 1; j < lines.length; j++) {
+      const next = lines[j];
+      if (/^(?:#{1,3}\s|(?:\*\*)?Q\d*[.:])/i.test(next)) break;
+      const aMatch = next.match(/^(?:\*\*)?A\d*[.:]\s*(.+)$/i);
+      if (aMatch) {
+        answerParts.push(aMatch[1].replace(/\*\*/g, '').trim());
+      } else if (answerParts.length > 0) {
+        answerParts.push(next.replace(/\*\*/g, '').trim());
+      } else {
+        break;
+      }
+    }
+
+    if (question && answerParts.length > 0) {
+      faqs.push({ question, answer: answerParts.join(' ') });
+    }
+  }
+  return faqs;
+}
+
+// SEO + AI 검색(GEO) 통합 JSON-LD (@graph) 생성
+function buildJsonLdGraph({ title, slug, category, summary, today, faqs = [] }) {
+  const pageUrl = `${SITE_URL}/posts/${slug}.html`;
+  const graph = [
+    {
+      '@type': 'MedicalWebPage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: title,
+      headline: title,
+      description: summary,
+      inLanguage: 'ko-KR',
+      datePublished: today,
+      dateModified: today,
+      about: {
+        '@type': 'MedicalSpecialty',
+        name: category,
+      },
+      medicalAudience: {
+        '@type': 'Patient',
+      },
+      author: {
+        '@type': 'Physician',
+        name: '박의근',
+        jobTitle: '대표원장 · 한방내과 전문의',
+        alumniOf: {
+          '@type': 'CollegeOrUniversity',
+          name: '경희대학교 한의과대학',
+        },
+        worksFor: {
+          '@type': 'MedicalClinic',
+          '@id': `${SITE_URL}/#clinic`,
+          name: '상동경희부부한의원',
+          url: `${SITE_URL}/`,
+          telephone: '+82-32-205-0058',
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: '상동로 105 현해프라자 301호',
+            addressLocality: '부천시 원미구',
+            addressRegion: '경기도',
+            addressCountry: 'KR',
+          },
+          openingHoursSpecification: [
+            {
+              '@type': 'OpeningHoursSpecification',
+              dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+              closes: '21:00',
+            },
+            {
+              '@type': 'OpeningHoursSpecification',
+              dayOfWeek: ['Saturday'],
+              closes: '15:00',
+            },
+          ],
+        },
+      },
+      publisher: {
+        '@type': 'MedicalClinic',
+        name: '상동경희부부한의원',
+        url: `${SITE_URL}/`,
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '홈', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: '진료 칼럼', item: `${SITE_URL}/posts/index.html` },
+        { '@type': 'ListItem', position: 3, name: category, item: `${SITE_URL}/posts/index.html` },
+        { '@type': 'ListItem', position: 4, name: title, item: pageUrl },
+      ],
+    },
+  ];
+
+  if (faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: f.answer,
+        },
+      })),
+    });
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
+
+// HTML배포 파일의 디자인은 유지하되, canonical / JSON-LD 누락 시에만 최소 보강
+function ensureSeoInUploadedHtml(html, { title, slug, category, summary, today }) {
+  if (!/<\/head>/i.test(html)) return html;
+
+  const pageUrl = `${SITE_URL}/posts/${slug}.html`;
+  const additions = [];
+
+  if (!/<link\b[^>]*rel\s*=\s*["']canonical["']/i.test(html)) {
+    additions.push(`  <link rel="canonical" href="${pageUrl}" />`);
+  }
+  if (!/<meta\b[^>]*name\s*=\s*["']robots["']/i.test(html)) {
+    additions.push('  <meta name="robots" content="index, follow" />');
+  }
+  if (!/<meta\b[^>]*property\s*=\s*["']og:url["']/i.test(html)) {
+    additions.push(`  <meta property="og:url" content="${pageUrl}" />`);
+  }
+  if (!/<meta\b[^>]*property\s*=\s*["']og:image["']/i.test(html)) {
+    additions.push(`  <meta property="og:image" content="${SITE_URL}/og-image.jpg" />`);
+  }
+  if (!/<script\b[^>]*type\s*=\s*["']application\/ld\+json["']/i.test(html)) {
+    const jsonLd = buildJsonLdGraph({ title, slug, category, summary, today });
+    additions.push(
+      `  <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>`
+    );
+  }
+
+  if (additions.length === 0) return html;
+  return html.replace(/<\/head>/i, `${additions.join('\n')}\n</head>`);
 }
 
 async function downloadHtmlFile(url) {
@@ -311,75 +481,53 @@ function buildDirectHtml({ title, slug, category, content, today }) {
 
   const bodyHtml = blocks
     .map((block) => {
-      if (block.startsWith('### ')) return `<h3>${escapeHtml(block.slice(4))}</h3>`;
-      if (block.startsWith('## ')) return `<h2>${escapeHtml(block.slice(3))}</h2>`;
-      if (block.startsWith('# ')) return `<h2>${escapeHtml(block.slice(2))}</h2>`;
+      if (block.startsWith('### ')) return `<h3>${renderInlineMarkdown(block.slice(4))}</h3>`;
+      if (block.startsWith('## ')) return `<h2>${renderInlineMarkdown(block.slice(3))}</h2>`;
+      if (block.startsWith('# ')) return `<h2>${renderInlineMarkdown(block.slice(2))}</h2>`;
       if (block.startsWith('> ')) {
-        return `<blockquote>${escapeHtml(block.slice(2)).replaceAll('\n', '<br>')}</blockquote>`;
+        const quoteBody = block
+          .split('\n')
+          .map((l) => renderInlineMarkdown(l.replace(/^>\s?/, '')))
+          .join('<br>');
+        return `<blockquote>${quoteBody}</blockquote>`;
       }
       if (block.split('\n').every((l) => l.startsWith('- '))) {
         const items = block
           .split('\n')
-          .map((l) => `<li>${escapeHtml(l.slice(2))}</li>`)
+          .map((l) => `<li>${renderInlineMarkdown(l.slice(2))}</li>`)
           .join('');
         return `<ul>${items}</ul>`;
       }
       if (block.split('\n').every((l) => /^\d+\.\s/.test(l))) {
         const items = block
           .split('\n')
-          .map((l) => `<li>${escapeHtml(l.replace(/^\d+\.\s*/, ''))}</li>`)
+          .map((l) => `<li>${renderInlineMarkdown(l.replace(/^\d+\.\s*/, ''))}</li>`)
           .join('');
         return `<ol>${items}</ol>`;
       }
-      return `<p>${escapeHtml(block).replaceAll('\n', '<br>')}</p>`;
+      return `<p>${renderInlineMarkdown(block).replaceAll('\n', '<br>')}</p>`;
     })
-    .join('\n      ');
+    .join('\n        ');
 
   const plainSummary = blocks
     .filter((b) => !b.startsWith('#'))
     .join(' ')
+    .replace(/[*_`>#\-]/g, '')
     .replace(/\s+/g, ' ')
-    .slice(0, 110);
+    .trim()
+    .slice(0, 140);
+
+  const faqs = extractFaqsFromContent(content);
+  const jsonLd = buildJsonLdGraph({
+    title,
+    slug,
+    category,
+    summary: plainSummary,
+    today,
+    faqs,
+  });
 
   const pageUrl = `${SITE_URL}/posts/${slug}.html`;
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'MedicalWebPage',
-    '@id': `${pageUrl}#webpage`,
-    url: pageUrl,
-    mainEntityOfPage: pageUrl,
-    inLanguage: 'ko-KR',
-    headline: title,
-    description: plainSummary,
-    image: `${SITE_URL}/og-image.jpg`,
-    datePublished: today,
-    dateModified: today,
-    author: {
-      '@type': 'Physician',
-      '@id': `${SITE_URL}/#physician`,
-      name: '박의근',
-      jobTitle: '대표원장 / 한방내과 전문의',
-      medicalSpecialty: 'Internal Medicine',
-    },
-    reviewedBy: {
-      '@id': `${SITE_URL}/#physician`,
-    },
-    publisher: {
-      '@type': 'MedicalClinic',
-      '@id': `${SITE_URL}/#clinic`,
-      name: '상동경희부부한의원',
-      url: `${SITE_URL}/`,
-      telephone: '+82-32-205-0058',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: '상동로 105, 현해프라자 3층 301호',
-        addressLocality: '부천시 원미구',
-        addressRegion: '경기도',
-        postalCode: '14543',
-        addressCountry: 'KR',
-      },
-    },
-  };
 
   return `<!DOCTYPE html>
 <html lang="ko">
@@ -390,109 +538,509 @@ function buildDirectHtml({ title, slug, category, content, today }) {
   <meta name="description" content="${escapeHtml(plainSummary)}" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="${pageUrl}" />
+
   <meta property="og:type" content="article" />
-  <meta property="og:locale" content="ko_KR" />
   <meta property="og:site_name" content="상동경희부부한의원" />
-  <meta property="og:title" content="${escapeHtml(title)} | 상동경희부부한의원" />
+  <meta property="og:title" content="${escapeHtml(title)}" />
   <meta property="og:description" content="${escapeHtml(plainSummary)}" />
   <meta property="og:url" content="${pageUrl}" />
   <meta property="og:image" content="${SITE_URL}/og-image.jpg" />
+  <meta property="article:published_time" content="${today}" />
+  <meta property="article:modified_time" content="${today}" />
+  <meta name="twitter:card" content="summary_large_image" />
+
   <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>
   <style>
     :root {
-      --bg: #faf9f6; --card: #ffffff; --text: #162330;
-      --muted: #5a6570; --accent: #5e7a68; --accent-soft: #eef3f0; --border: #e6e3dc;
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #162330;
+      --body: #2c3844;
+      --muted: #5a6570;
+      --accent: #4e7833;
+      --accent-dark: #3b5d25;
+      --accent-soft: #eef4ea;
+      --ivory: #f5f2ea;
+      --border: #e6e3dc;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.8; padding-bottom: 84px;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.82;
+      letter-spacing: -0.012em;
+      padding-bottom: 48px;
     }
-    header {
-      position: sticky; top: 0; background: rgba(250,249,246,0.95);
-      border-bottom: 1px solid var(--border); padding: 14px 20px; z-index: 10;
+    a { color: inherit; }
+
+    /* 상단 헤더 */
+    .site-header {
+      position: sticky;
+      top: 0;
+      background: rgba(250, 249, 246, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 20px;
+      z-index: 50;
     }
     .header-inner {
-      max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
-    .brand { font-weight: 700; color: var(--text); text-decoration: none; font-size: 16px; }
-    nav a { margin-left: 14px; color: var(--muted); text-decoration: none; font-size: 14px; }
-    main { max-width: 760px; margin: 28px auto; padding: 0 18px; }
-    article {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 28px 22px;
+    .brand {
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 16px;
     }
-    .meta { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
-    .badge { background: var(--accent-soft); color: var(--accent); padding: 3px 10px; border-radius: 999px; font-weight: 600; }
-    h1 { font-size: 26px; line-height: 1.38; margin: 0 0 22px; letter-spacing: -0.02em; word-break: keep-all; }
-    h2 { font-size: 20px; margin: 30px 0 12px; padding-left: 10px; border-left: 4px solid var(--accent); }
-    h3 { font-size: 17px; margin: 22px 0 8px; }
-    p { margin: 0 0 16px; word-break: keep-all; }
-    ul, ol { margin: 0 0 18px; padding-left: 22px; }
-    li { margin-bottom: 6px; }
-    blockquote {
-      margin: 18px 0; padding: 14px 18px; background: var(--accent-soft);
-      border-left: 4px solid var(--accent); border-radius: 8px;
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
     }
-    .author-box {
-      margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border);
-      display: flex; gap: 14px; align-items: center; font-size: 14px; color: var(--muted);
+    .header-nav a {
+      color: var(--muted);
+      text-decoration: none;
     }
-    .author-box img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); }
-    .author-box strong { color: var(--text); display: block; margin-bottom: 2px; }
-    .notice {
-      margin-top: 18px; font-size: 13px; color: var(--muted);
-      background: #f5f3ee; padding: 12px 14px; border-radius: 10px;
+    .header-nav a:hover { color: var(--accent); }
+    .header-cta {
+      background: var(--accent);
+      color: #ffffff !important;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 13px;
     }
-    .bottom-bar {
-      position: fixed; left: 0; right: 0; bottom: 0; background: var(--card);
-      border-top: 1px solid var(--border); padding: 10px 16px;
-      display: flex; gap: 10px; justify-content: center;
+
+    main {
+      max-width: 780px;
+      margin: 24px auto 0;
+      padding: 0 18px;
     }
-    .bottom-bar a {
-      flex: 1; max-width: 240px; text-align: center; padding: 12px 14px;
-      border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 14px;
+
+    /* 브레드크럼 */
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
     }
-    .btn-call { background: var(--accent-soft); color: var(--accent); }
-    .btn-book { background: var(--accent); color: #ffffff; }
+    .breadcrumb a { text-decoration: none; }
+    .breadcrumb a:hover { color: var(--accent); text-decoration: underline; }
+    .breadcrumb .sep { opacity: 0.5; }
+
+    /* 본문 카드 */
+    .post-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: clamp(24px, 4vw, 38px);
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: clamp(23px, 4vw, 29px);
+      line-height: 1.38;
+      margin: 0 0 18px;
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+    }
+
+    /* 자동 목차 (h2 2개 이상일 때만 표시) */
+    .toc-box {
+      background: #fbfaf7;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin: 0 0 26px;
+    }
+    .toc-box summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .toc-box summary::-webkit-details-marker { display: none; }
+    .toc-box summary::after { content: "▾"; }
+    .toc-box[open] summary::after { content: "▴"; }
+    .toc-list {
+      margin: 0;
+      padding: 4px 16px 14px 32px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--body);
+    }
+    .toc-list li { margin: 6px 0; }
+    .toc-list a { text-decoration: none; }
+    .toc-list a:hover { color: var(--accent); text-decoration: underline; }
+
+    /* 본문 타이포그래피 */
+    .post-body {
+      color: var(--body);
+      font-size: 16px;
+      word-break: keep-all;
+    }
+    .post-body h2 {
+      font-size: 20px;
+      line-height: 1.4;
+      color: var(--text);
+      margin: 34px 0 12px;
+      padding-left: 11px;
+      border-left: 4px solid var(--accent);
+      scroll-margin-top: 78px;
+    }
+    .post-body h3 {
+      font-size: 17px;
+      color: var(--text);
+      margin: 24px 0 8px;
+    }
+    .post-body p { margin: 0 0 16px; }
+    .post-body ul, .post-body ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+    }
+    .post-body li { margin-bottom: 6px; }
+    .post-body blockquote {
+      margin: 20px 0;
+      padding: 15px 18px;
+      background: var(--ivory);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      color: var(--text);
+    }
+    .post-body a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .post-body details {
+      margin: 22px 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--accent-soft);
+      overflow: hidden;
+    }
+    .post-body details summary {
+      cursor: pointer;
+      padding: 13px 16px;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+    .post-body details > *:not(summary) {
+      background: #ffffff;
+      padding: 14px 16px;
+      margin: 0;
+    }
+
+    /* 신뢰 · 전환 하단 블록 */
+    .trust-section {
+      margin-top: 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: clamp(20px, 3.5vw, 30px);
+    }
+    .doctor-header {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doctor-header img {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .doctor-header h2 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      color: var(--text);
+    }
+    .doctor-header p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .clinic-info {
+      display: grid;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--body);
+      margin-bottom: 20px;
+    }
+    .clinic-info div strong {
+      display: inline-block;
+      min-width: 70px;
+      color: var(--accent-dark);
+    }
+    .cta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-primary, .btn-outline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 16px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 14.5px;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-outline {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid #d7e4cf;
+    }
+
+    /* 작성·검수 원칙 & 공유 영역 */
+    .policy-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .policy-box details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .policy-box details p {
+      margin: 8px 0 0;
+      line-height: 1.65;
+    }
+    .disclaimer {
+      margin: 14px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      background: var(--ivory);
+      padding: 11px 14px;
+      border-radius: 10px;
+      line-height: 1.6;
+    }
+    .utility-actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-soft {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--body);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-soft:hover { background: var(--accent-soft); }
+
+    /* 모바일 하단 고정 전환 바 */
+    .mobile-bar { display: none; }
+    @media (max-width: 820px) {
+      body { padding-bottom: 86px; }
+      .header-nav a:not(.header-cta) { display: none; }
+      .cta-row { grid-template-columns: 1fr; }
+      .mobile-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 100;
+        background: #ffffff;
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06);
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        display: grid;
+        grid-template-columns: 1fr 1.25fr 1fr;
+        gap: 8px;
+      }
+      .mobile-bar a {
+        text-align: center;
+        padding: 11px 6px;
+        border-radius: 10px;
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 13.5px;
+      }
+      .m-sub { background: var(--accent-soft); color: var(--accent-dark); }
+      .m-main { background: var(--accent); color: #ffffff; }
+    }
   </style>
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <div class="header-inner">
       <a href="/" class="brand">상동경희부부한의원</a>
-      <nav>
+      <nav class="header-nav" aria-label="주요 메뉴">
         <a href="/">홈</a>
         <a href="/posts/index.html">진료 칼럼</a>
-        <a href="tel:032-205-0058">전화</a>
+        <a href="/#location">오시는 길</a>
+        <a href="${BOOKING_URL}" target="_blank" rel="noopener noreferrer" class="header-cta">네이버 예약</a>
       </nav>
     </div>
   </header>
+
   <main>
-    <article>
+    <nav class="breadcrumb" aria-label="현재 위치">
+      <a href="/">홈</a>
+      <span class="sep">›</span>
+      <a href="/posts/index.html">진료 칼럼</a>
+      <span class="sep">›</span>
+      <span>${escapeHtml(category)}</span>
+    </nav>
+
+    <article class="post-card">
       <div class="meta">
         <span class="badge">${escapeHtml(category)}</span>
+        <span>작성·검수 <strong>박의근 원장</strong> (한방내과 전문의)</span>
         <span>${dateLabel}</span>
+        <span id="readingTime"></span>
       </div>
       <h1>${escapeHtml(title)}</h1>
-      ${bodyHtml}
-      <div class="author-box">
-        <img src="/doctor.jpg" alt="박의근 대표원장" />
-        <div>
-          <strong>박의근 대표원장 · 한방내과 전문의</strong>
-          경희대학교 한의과대학 졸업 · 경희의료원 한방내과 전문의 · 전 가천대학교 한의과대학 겸임교수<br />
-          경기도 부천시 원미구 상동로 105 현해프라자 3층 301호 (상동역 6번출구 30m)
-        </div>
-      </div>
-      <div class="notice">
-        본 칼럼은 일반적인 의학 정보 제공을 목적으로 작성되었으며, 개인의 체질과 증상에 따라 진단 및 치료 반응에 차이가 있을 수 있습니다.
+
+      <details class="toc-box" id="tocBox" hidden>
+        <summary>이 글의 목차</summary>
+        <ol class="toc-list" id="tocList"></ol>
+      </details>
+
+      <div class="post-body" id="postBody">
+        ${bodyHtml}
       </div>
     </article>
+
+    <!-- 신뢰 · 전환 하단 블록 -->
+    <section class="trust-section" aria-label="의료진 및 진료 안내">
+      <div class="doctor-header">
+        <img src="/doctor.jpg" alt="박의근 대표원장" onerror="this.style.display='none'" />
+        <div>
+          <h2>박의근 대표원장 · 한방내과 전문의</h2>
+          <p>경희대학교 한의과대학 졸업 · 경희대학교 한방병원 전문의 수련<br />전 가천대학교 한의과대학 겸임교수 · 현 상동경희부부한의원 대표원장</p>
+        </div>
+      </div>
+
+      <div class="clinic-info">
+        <div><strong>진료시간</strong> 평일 야간진료 ~21:00 (접수 마감 20:00) · 토요일 ~15:00 (접수 마감 14:20, 점심시간 없음)</div>
+        <div><strong>오시는 길</strong> 경기도 부천시 원미구 상동로 105 현해프라자 301호 (상동역 6번출구 30m)</div>
+        <div><strong>주차안내</strong> 건물 지하주차장 90분 무료 지원</div>
+        <div><strong>전화문의</strong> <a href="tel:${CLINIC_PHONE}">${CLINIC_PHONE}</a></div>
+      </div>
+
+      <div class="cta-row">
+        <a href="${BOOKING_URL}" target="_blank" rel="noopener noreferrer" class="btn-primary">네이버 예약하기</a>
+        <a href="tel:${CLINIC_PHONE}" class="btn-outline">전화 상담 ${CLINIC_PHONE}</a>
+      </div>
+
+      <div class="policy-box">
+        <details>
+          <summary>이 글의 작성 및 검수 원칙 보기</summary>
+          <p>본 칼럼은 한방내과 전문의 박의근 원장이 한의표준임상진료지침과 국내외 의학 문헌을 근거로 직접 작성·검수하였습니다. 환자의 이해를 돕기 위한 건강 정보 제공이 목적이며, 개인별 진단과 처방은 내원 진료를 통해 결정됩니다.</p>
+        </details>
+
+        <p class="disclaimer">
+          ※ 본 글은 일반적인 의학·한의학 정보 제공을 목적으로 작성되었으며, 개인의 체질과 증상에 따라 진단 및 치료 반응에 차이가 있을 수 있습니다.
+        </p>
+
+        <div class="utility-actions">
+          <button type="button" class="btn-soft" id="copyUrlBtn">링크 복사하기</button>
+          <a href="/posts/index.html" class="btn-soft">다른 진료 칼럼 보기</a>
+        </div>
+      </div>
+    </section>
   </main>
-  <div class="bottom-bar">
-    <a href="tel:032-205-0058" class="btn-call">전화 상담 032-205-0058</a>
-    <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="btn-book">네이버 예약</a>
-  </div>
+
+  <nav class="mobile-bar" aria-label="빠른 상담 및 예약">
+    <a href="tel:${CLINIC_PHONE}" class="m-sub">전화 상담</a>
+    <a href="${BOOKING_URL}" target="_blank" rel="noopener noreferrer" class="m-main">네이버 예약</a>
+    <a href="/#location" class="m-sub">오시는 길</a>
+  </nav>
+
+  <script>
+    (function () {
+      const body = document.getElementById('postBody');
+      const tocBox = document.getElementById('tocBox');
+      const tocList = document.getElementById('tocList');
+      const readingEl = document.getElementById('readingTime');
+
+      if (body) {
+        const headings = body.querySelectorAll('h2');
+        if (headings.length >= 2 && tocBox && tocList) {
+          headings.forEach((h2, idx) => {
+            const id = h2.id || 'sec-' + (idx + 1);
+            h2.id = id;
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = '#' + id;
+            a.textContent = h2.textContent.trim();
+            li.appendChild(a);
+            tocList.appendChild(li);
+          });
+          tocBox.hidden = false;
+        }
+
+        const chars = (body.innerText || '').replace(/\s+/g, '').length;
+        const mins = Math.max(1, Math.round(chars / 500));
+        if (readingEl) readingEl.textContent = '약 ' + mins + '분 읽기';
+      }
+
+      const copyBtn = document.getElementById('copyUrlBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            copyBtn.textContent = '링크가 복사되었습니다 ✓';
+            setTimeout(() => { copyBtn.textContent = '링크 복사하기'; }, 2000);
+          } catch {
+            alert('주소를 복사해 주세요: ' + window.location.href);
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>`;
 }
@@ -507,12 +1055,12 @@ async function generateWithGemini({ title, slug, category, content, mode, today 
       ? `
 [작업 모드: 원장님 초안 다듬기(윤문)]
 - 아래 [입력 자료]의 의학적 주장, 진단 포인트, 흐름을 임의로 바꾸거나 없는 처방·수치·논문을 절대 추가하지 마라.
-- 문장 호흡, 소제목 구조, 모바일 가독성, HTML 디자인(요약 박스·정리 표·FAQ는 원문 근거 내에서만), SEO/GEO 메타 태그만 깔끔하게 다듬어라.
+- 문장 호흡, 소제목 구조, 모바일 가독성, SEO/GEO 메타 태그와 신뢰·전환 하단 블록만 깔끔하게 다듬어라.
 `
       : `
 [작업 모드: 진료메모 기반 칼럼 자동 생성]
 - 아래 [입력 자료]를 바탕으로 한방내과 전문의가 환자에게 설명하듯 차분하고 근거 중심의 칼럼을 작성해라.
-- 고전 한의학 개념(장부변증 등)이 나오면 현대 생리학과 쉬운 비유로 연결해 환자가 이해하기 쉽게 풀어라.
+- 글 주제에 맞는 자연스러운 구조로 전개하되, 고전 한의학 개념이 나오면 현대 생리학과 쉬운 비유로 연결해 풀어라.
 - 입력에 없는 임의의 수치, 가짜 연구 결과, 진료비/비급여 가격을 지어내지 마라.
 `;
 
@@ -523,19 +1071,19 @@ async function generateWithGemini({ title, slug, category, content, mode, today 
 ${modeInstruction}
 
 [기관 고정 정보]
-- 기관명: 상동경희부부한의원 (대표원장 박의근, 경희대 한의과대학 졸업, 경희의료원 한방내과 전문의, 전 가천대 한의과대학 겸임교수)
-- 주소: 경기도 부천시 원미구 상동로 105, 현해프라자 3층 301호 (우편번호 14543, 상동역 6번출구 30m, 지하주차장 90분 지원)
-- 전화: 032-205-0058 (+82-32-205-0058) / 예약: https://booking.naver.com/booking/13/bizes/263980
-- 진료시간: 평일 밤 9시 야간진료(접수 마감 8시), 토요일 오후 3시(접수 마감 2시 20분, 점심시간 없음)
+- 기관명: 상동경희부부한의원 (대표원장 박의근, 경희대 한의과대학 졸업, 경희대 한방병원 전문의 수련, 한방내과 전문의, 전 가천대 한의과대학 겸임교수)
+- 주소: 경기도 부천시 원미구 상동로 105 현해프라자 301호 (상동역 6번출구 30m, 지하주차장 90분 무료 지원)
+- 전화: ${CLINIC_PHONE} / 예약: ${BOOKING_URL}
+- 진료시간: 평일 야간진료 ~21:00(접수 마감 20:00), 토요일 ~15:00(접수 마감 14:20, 점심시간 없음)
 - 사이트 주소: ${SITE_URL}
 - 글 URL: ${SITE_URL}/posts/${slug}.html
 - 발행일: ${today}
 
-[품질 · 의료법 · 디자인 원칙]
+[품질 · 의료법 · 디자인 · SEO/GEO 원칙]
 1. 의료법 준수: "완치", "100%", "무조건", "최고" 같은 단정·과장·최상급·비교 표현 금지. 기질적 질환 우선 감별 신호와 치료 반응 개인차 안내 문구를 자연스럽게 포함.
-2. 글 구성: 첫 화면 핵심 요약(3줄 이내) → 환자 증상 공감 → 원인·생리 기전 설명 → 생활 관리/진료 기준 → 정리 표 또는 체크리스트 → 자주 묻는 질문(FAQ) 3개.
-3. HTML 디자인: 배경 #faf9f6, 카드 #ffffff, 글자 #162330, 포인트 #5e7a68, 연녹색 #eef3f0, 테두리 #e6e3dc. 반응형 모바일 최적화, 상단 헤더(홈/진료 칼럼/전화), 하단 고정 전화·네이버 예약 바 포함.
-4. SEO/GEO: <head>에 canonical·OG 태그·JSON-LD(@graph로 MedicalWebPage + FAQPage 구성, author/reviewedBy @id는 "${SITE_URL}/#physician", publisher @id는 "${SITE_URL}/#clinic", postalCode "14543" 포함). 내부 링크는 상대 경로(/, /posts/index.html, /doctor.jpg) 사용.
+2. 자연스러운 글 구성: 억지 박스 남발을 피하고, 주제에 맞게 깔끔하게 전개. FAQ가 자연스럽게 어울릴 때만 2~3개 포함하고 해당 내용을 JSON-LD FAQPage에 반영.
+3. HTML 디자인: 배경 #faf9f6, 카드 #ffffff, 글자 #162330, 포인트 #4e7833, 연녹색 #eef4ea, 아이보리 #f5f2ea, 테두리 #e6e3dc. 반응형 모바일 최적화, 브레드크럼(홈 > 진료 칼럼 > 카테고리), 상단 헤더(홈/진료 칼럼/오시는 길/네이버 예약), 하단 신뢰·전환 블록(원장 약력·진료시간·위치·주차·예약/전화 CTA·작성 및 검수 원칙 접기/펼치기·의료 안내 고지), 모바일 하단 고정 3버튼 바(전화·네이버 예약·오시는 길) 포함.
+4. SEO/GEO: <head>에 robots, canonical, OG 태그(og:image는 ${SITE_URL}/og-image.jpg), JSON-LD @graph(MedicalWebPage + Physician + MedicalClinic + BreadcrumbList + FAQ가 있을 경우 FAQPage) 포함. 내부 경로는 /, /posts/index.html, /doctor.jpg 사용.
 5. 네이버 블로그 원고(naverMarkdown): 홈페이지 글과 도입부·비유·소제목·표현을 다르게 리라이팅(공감형 구어체 + 모바일 짧은 줄바꿈 + [사진 1: ...] 추천 위치 3곳 표시).
 
 [입력 자료]
@@ -652,48 +1200,36 @@ function updateSitemap({ slug, today }) {
   fs.writeFileSync(sitemapPath, xml, 'utf8');
 }
 
-function updateLlmsTxt({ slug, headline, summary }) {
+// llms.txt가 존재할 때 새 칼럼 URL과 요약을 자동 동기화 (AI 검색 인용용)
+function updateLlmsTxt({ slug, category, today, headline, summary }) {
   const llmsPath = 'llms.txt';
   if (!fs.existsSync(llmsPath)) {
     console.log('llms.txt 파일이 없어 갱신을 건너뜁니다.');
     return;
   }
 
-  let text = fs.readFileSync(llmsPath, 'utf8');
-  const loc = `${SITE_URL}/posts/${slug}.html`;
-  const cleanTitle = String(headline || slug)
-    .replace(/[\r\n\[\]]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  const cleanSummary = String(summary || '')
-    .replace(/[\r\n]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  const entry = cleanSummary
-    ? `- [${cleanTitle}](${loc}): ${cleanSummary}`
-    : `- [${cleanTitle}](${loc})`;
-
-  const escapedLoc = loc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const existingLineRegex = new RegExp(`^- \\[[^\\]]*\\]\\(${escapedLoc}\\).*$`, 'm');
-
-  if (existingLineRegex.test(text)) {
-    text = text.replace(existingLineRegex, entry);
-    fs.writeFileSync(llmsPath, text, 'utf8');
-    console.log(`llms.txt의 기존 항목(${loc})을 갱신했습니다.`);
+  let content = fs.readFileSync(llmsPath, 'utf8');
+  const postUrl = `${SITE_URL}/posts/${slug}.html`;
+  if (content.includes(postUrl)) {
+    console.log(`llms.txt에 이미 ${postUrl} 항목이 있어 유지합니다.`);
     return;
   }
 
+  const cleanSummary = String(summary || '').replace(/\s+/g, ' ').trim();
+  const entry = `- [${headline}](${postUrl}): ${cleanSummary || `${category} 진료 칼럼`} (${category}, ${today})`;
   const marker = '<!-- AUTO-LLMS-POSTS-START -->';
-  if (text.includes(marker)) {
-    text = text.replace(marker, `${marker}\n${entry}`);
-  } else if (text.includes('## 주요 페이지 및 전문 칼럼')) {
-    text = `${text.trimEnd()}\n${entry}\n`;
+
+  if (content.includes(marker)) {
+    content = content.replace(marker, `${marker}\n${entry}`);
+  } else if (/^##\s*.*칼럼/m.test(content)) {
+    content = content.replace(/(^##\s*.*칼럼[^\n]*\n)/m, `$1${entry}\n`);
   } else {
-    text = `${text.trimEnd()}\n\n## 주요 페이지 및 전문 칼럼\n${entry}\n`;
+    const trimmed = content.replace(/\s+$/, '');
+    content = `${trimmed}\n\n## 진료 칼럼\n${entry}\n`;
   }
 
-  fs.writeFileSync(llmsPath, text, 'utf8');
-  console.log(`llms.txt에 새 항목(${loc})을 추가했습니다.`);
+  fs.writeFileSync(llmsPath, content, 'utf8');
+  console.log(`llms.txt에 새 칼럼 추가 완료: ${postUrl}`);
 }
 
 async function main() {
@@ -766,10 +1302,17 @@ async function main() {
           }
 
           console.log(`HTML 배포 준비: ${slug}.html (${item.htmlFile.name})`);
-          const html = await downloadHtmlFile(item.htmlFile.url);
+          const rawHtml = await downloadHtmlFile(item.htmlFile.url);
           const customTitle = item.rawTitle && item.rawTitle !== '새 칼럼' ? item.rawTitle : '';
-          const headline = customTitle || extractTitleFromHtml(html) || slug;
-          const summary = extractSummaryFromHtml(html, item.memo);
+          const headline = customTitle || extractTitleFromHtml(rawHtml) || slug;
+          const summary = extractSummaryFromHtml(rawHtml, item.memo);
+          const html = ensureSeoInUploadedHtml(rawHtml, {
+            title: headline,
+            slug,
+            category: item.category,
+            summary,
+            today,
+          });
 
           fs.writeFileSync(path.join('posts', `${slug}.html`), html, 'utf8');
 
@@ -787,7 +1330,7 @@ async function main() {
             summary,
           });
           updateSitemap({ slug, today });
-          updateLlmsTxt({ slug, headline, summary });
+          updateLlmsTxt({ slug, category: item.category, today, headline, summary });
 
           processedIds.push(item.page.id);
           headlines.push(headline);
@@ -813,7 +1356,11 @@ async function main() {
             content,
             today,
           });
-          const summary = content.replace(/[#>*\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 95);
+          const summary = content
+            .replace(/[#>*\-`]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, 95);
 
           fs.writeFileSync(path.join('posts', `${slug}.html`), html, 'utf8');
           fs.mkdirSync('naver-drafts', { recursive: true });
@@ -826,7 +1373,13 @@ async function main() {
             summary,
           });
           updateSitemap({ slug, today });
-          updateLlmsTxt({ slug, headline: item.rawTitle, summary });
+          updateLlmsTxt({
+            slug,
+            category: item.category,
+            today,
+            headline: item.rawTitle,
+            summary,
+          });
 
           processedIds.push(item.page.id);
           headlines.push(item.rawTitle);
@@ -892,8 +1445,15 @@ async function main() {
 
     const headline = result.headline || item.rawTitle;
     const summary = result.summary || '';
+    const finalHtml = ensureSeoInUploadedHtml(result.html, {
+      title: headline,
+      slug,
+      category: item.category,
+      summary,
+      today,
+    });
 
-    fs.writeFileSync(path.join('posts', `${slug}.html`), result.html, 'utf8');
+    fs.writeFileSync(path.join('posts', `${slug}.html`), finalHtml, 'utf8');
     fs.writeFileSync(path.join('naver-drafts', `${slug}.md`), result.naverMarkdown, 'utf8');
     updatePostsIndex({
       slug,
@@ -903,7 +1463,7 @@ async function main() {
       summary,
     });
     updateSitemap({ slug, today });
-    updateLlmsTxt({ slug, headline, summary });
+    updateLlmsTxt({ slug, category: item.category, today, headline, summary });
 
     processedIds.push(item.page.id);
     generatedEntries.push({ slug, mode: item.mode, headline, summary });
