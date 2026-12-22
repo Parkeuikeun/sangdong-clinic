@@ -42,6 +42,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- posts sitemap.xml
+          if [ -f llms.txt ]; then
+            git add -- llms.txt
+          fi
           if [ -d naver-drafts ]; then
             git add -- naver-drafts
           fi
