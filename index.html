@@ -29,69 +29,130 @@
   <meta name="twitter:description" content="부천 상동역 6번출구 30m · 평일 밤 9시 야간진료 · 원내 탕전실 hGMP 청정한약 · 건물 지하주차 90분 지원" />
   <meta name="twitter:image" content="https://khbbclinic.com/og-image.jpg" />
 
-  <!-- Schema.org JSON-LD: MedicalClinic + Physician -->
+<!-- Schema.org JSON-LD: WebSite + MedicalClinic + Physician (Graph) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "MedicalClinic",
-    "@id": "https://khbbclinic.com/#clinic",
-    "name": "상동경희부부한의원",
-    "alternateName": "Kyunghee Korean Medicine Clinic",
-    "url": "https://khbbclinic.com/",
-    "image": "https://khbbclinic.com/og-image.jpg",
-    "description": "경희의료원 한방내과 전문의 박의근 대표원장 1인 책임 진료. 자율신경, 한방내과, 여성·산후, 소아·성장, 척추관절·재활, 교통사고 후유증 진료 및 원내 탕전실 hGMP 청정한약 직접 조제. 평일 밤 9시 야간진료(접수 마감 20:00), 건물 지하주차 90분 지원.",
-    "telephone": "+82-32-205-0058",
-    "hasMap": "https://map.naver.com/p/entry/place/1294141734",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "상동로 105, 현해프라자 3층 301호",
-      "addressLocality": "부천시 원미구",
-      "addressRegion": "경기도",
-      "addressCountry": "KR"
-    },
-    "areaServed": [
-      "경기도 부천시 상동",
-      "경기도 부천시 원미구",
-      "경기도 부천시 중동",
-      "인천광역시 부평구"
-    ],
-    "amenityFeature": [
+    "@graph": [
       {
-        "@type": "LocationFeatureSpecification",
-        "name": "건물 지하주차장 (진료 시 주차비 90분 지원)",
-        "value": true
+        "@type": "WebSite",
+        "@id": "https://khbbclinic.com/#website",
+        "url": "https://khbbclinic.com/",
+        "name": "상동경희부부한의원",
+        "inLanguage": "ko-KR",
+        "publisher": {
+          "@id": "https://khbbclinic.com/#clinic"
+        }
       },
       {
-        "@type": "LocationFeatureSpecification",
-        "name": "원내 탕전실 직접 조제 (식약처 hGMP 인증 한약재)",
-        "value": true
-      }
-    ],
-    "openingHoursSpecification": [
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        "opens": "09:30",
-        "closes": "21:00"
+        "@type": "MedicalClinic",
+        "@id": "https://khbbclinic.com/#clinic",
+        "name": "상동경희부부한의원",
+        "alternateName": ["Kyunghee Korean Medicine Clinic", "부천 상동경희부부한의원"],
+        "url": "https://khbbclinic.com/",
+        "image": "https://khbbclinic.com/og-image.jpg",
+        "description": "경기도 부천시 상동역 6번출구 30m 현해프라자 3층. 경희의료원 한방내과 전문의 박의근 대표원장 1인 책임 진료. 자율신경실조증, 한방내과, 여성·산후, 소아·성장, 척추관절·재활, 교통사고 후유증 진료 및 원내 탕전실 hGMP 청정한약 직접 조제. 첩약 건강보험 참여, 평일 밤 9시 야간진료(접수 마감 20:00), 건물 지하주차 90분 지원.",
+        "telephone": "+82-32-205-0058",
+        "foundingDate": "2019-03",
+        "hasMap": "https://map.naver.com/p/entry/place/1294141734",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "상동로 105, 현해프라자 3층 301호",
+          "addressLocality": "부천시 원미구",
+          "addressRegion": "경기도",
+          "postalCode": "14543",
+          "addressCountry": "KR"
+        },
+        "areaServed": [
+          "경기도 부천시 상동",
+          "경기도 부천시 원미구",
+          "경기도 부천시 중동",
+          "인천광역시 부평구"
+        ],
+        "amenityFeature": [
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "건물 지하주차장 (진료 시 주차비 90분 지원)",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "원내 탕전실 직접 조제 (식약처 hGMP 인증 한약재)",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "보건복지부 첩약 건강보험 시범사업 참여 기관",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "평일 밤 9시 야간진료 (접수 마감 20:00)",
+            "value": true
+          }
+        ],
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+            "opens": "09:30",
+            "closes": "21:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Saturday"],
+            "opens": "09:30",
+            "closes": "15:00"
+          }
+        ],
+        "medicalSpecialty": ["Korean Medicine", "Internal Medicine", "Acupuncture"],
+        "knowsAbout": [
+          "자율신경실조증",
+          "한방내과",
+          "기능성 소화불량",
+          "알레르기 비염",
+          "산후보약",
+          "갱년기 장애",
+          "소아 성장",
+          "추나요법",
+          "약침 치료",
+          "교통사고 후유증",
+          "첩약 건강보험",
+          "원내 탕전 hGMP 한약"
+        ],
+        "founder": { "@id": "https://khbbclinic.com/#physician" },
+        "employee": { "@id": "https://khbbclinic.com/#physician" },
+        "sameAs": [
+          "https://blog.naver.com/kmdpek",
+          "https://map.naver.com/p/entry/place/1294141734",
+          "https://booking.naver.com/booking/13/bizes/263980"
+        ]
       },
       {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Saturday"],
-        "opens": "09:30",
-        "closes": "15:00"
+        "@type": "Physician",
+        "@id": "https://khbbclinic.com/#physician",
+        "name": "박의근",
+        "jobTitle": "대표원장 / 한방내과 전문의",
+        "image": "https://khbbclinic.com/doctor.jpg",
+        "url": "https://khbbclinic.com/#doctor",
+        "description": "경희대학교 한의학과 졸업, 경희대학교 한방병원 전문수련의, 경희의료원 한방내과 전문의, 가천대학교 한의학과 겸임교수 역임. 상동경희부부한의원 대표원장.",
+        "medicalSpecialty": ["Internal Medicine", "Korean Medicine"],
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "경희대학교 한의과대학"
+        },
+        "worksFor": {
+          "@id": "https://khbbclinic.com/#clinic"
+        },
+        "knowsAbout": [
+          "자율신경실조증",
+          "한방내과 질환",
+          "장부변증 맞춤 한약",
+          "산후조리 및 여성질환",
+          "소아 성장·면역",
+          "추나요법 및 약침"
+        ]
       }
-    ],
-    "medicalSpecialty": ["Korean Medicine", "Internal Medicine", "Acupuncture"],
-    "employee": {
-      "@type": "Physician",
-      "name": "박의근",
-      "jobTitle": "대표원장 / 한방내과 전문의",
-      "alumniOf": "경희대학교 한의학과"
-    },
-    "sameAs": [
-      "https://blog.naver.com/kmdpek",
-      "https://map.naver.com/p/entry/place/1294141734",
-      "https://booking.naver.com/booking/13/bizes/263980"
     ]
   }
   </script>
