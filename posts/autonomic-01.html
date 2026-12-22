@@ -20,49 +20,87 @@
   <meta property="og:url" content="https://khbbclinic.com/posts/autonomic-01.html" />
   <meta property="og:image" content="https://khbbclinic.com/og-image.jpg" />
   <meta property="article:section" content="자율신경실조증" />
+  <meta property="article:published_time" content="2026-12-21" />
+  <meta property="article:modified_time" content="2026-12-22" />
+  <meta name="twitter:card" content="summary_large_image" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <!-- Structured Data (JSON-LD): MedicalWebPage & FAQPage -->
+  <!-- Structured Data (JSON-LD): MedicalWebPage + BreadcrumbList + FAQPage -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "MedicalWebPage",
+        "@id": "https://khbbclinic.com/posts/autonomic-01.html#webpage",
+        "url": "https://khbbclinic.com/posts/autonomic-01.html",
+        "name": "심전도 정상인데 가슴 두근거림·숨참이 계속된다면? 자율신경실조증 1편 [심장·호흡형]",
         "headline": "심전도 정상인데 가슴 두근거림·숨참이 계속된다면? 자율신경실조증 1편 [심장·호흡형]",
         "description": "심장·폐의 구조적 이상이 없어도 반복되는 가슴 두근거림, 흉부 답답함, 숨참과 한숨의 자율신경 기전, 필수 감별 검사, 3가지 패턴별 한의학적 치료 및 맞춤 생활관리를 정리한 칼럼입니다.",
-        "url": "https://khbbclinic.com/posts/autonomic-01.html",
         "inLanguage": "ko-KR",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-22",
+        "medicalAudience": {
+          "@type": "MedicalAudience",
+          "audienceType": "Patient"
+        },
         "about": {
           "@type": "MedicalCondition",
           "name": "자율신경실조증 (심장·호흡형)"
         },
         "author": {
-          "@type": "Person",
+          "@type": "Physician",
           "name": "박의근",
           "jobTitle": "대표원장 · 한방내과 전문의",
-          "affiliation": {
+          "alumniOf": {
+            "@type": "CollegeOrUniversity",
+            "name": "경희대학교 한의과대학"
+          },
+          "worksFor": {
             "@type": "MedicalClinic",
+            "@id": "https://khbbclinic.com/#clinic",
             "name": "상동경희부부한의원",
+            "url": "https://khbbclinic.com/",
+            "telephone": "+82-32-205-0058",
             "address": {
               "@type": "PostalAddress",
               "streetAddress": "상동로 105 현해프라자 301호",
-              "addressLocality": "부천시",
+              "addressLocality": "부천시 원미구",
               "addressRegion": "경기도",
               "addressCountry": "KR"
             },
-            "telephone": "032-205-0058"
+            "openingHoursSpecification": [
+              {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+                "closes": "21:00"
+              },
+              {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Saturday"],
+                "closes": "15:00"
+              }
+            ]
           }
         },
         "publisher": {
           "@type": "MedicalClinic",
-          "name": "상동경희부부한의원"
-        },
-        "datePublished": "2026-12-21",
-        "dateModified": "2026-12-21"
+          "@id": "https://khbbclinic.com/#clinic",
+          "name": "상동경희부부한의원",
+          "url": "https://khbbclinic.com/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://khbbclinic.com/" },
+          { "@type": "ListItem", "position": 2, "name": "진료 칼럼", "item": "https://khbbclinic.com/posts/index.html" },
+          { "@type": "ListItem", "position": 3, "name": "자율신경실조증", "item": "https://khbbclinic.com/posts/index.html" },
+          { "@type": "ListItem", "position": 4, "name": "심전도 정상인데 가슴 두근거림·숨참이 계속된다면? 자율신경실조증 1편 [심장·호흡형]", "item": "https://khbbclinic.com/posts/autonomic-01.html" }
+        ]
       },
       {
         "@type": "FAQPage",
@@ -132,7 +170,7 @@
 
     body {
       margin: 0;
-      padding: 0;
+      padding: 0 0 48px;
       font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
       background-color: var(--bg-page);
       color: var(--text-main);
@@ -144,7 +182,7 @@
 
     /* Top Bar */
     .site-header {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -155,7 +193,7 @@
     .site-header-inner {
       max-width: 860px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 13px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -172,7 +210,8 @@
 
     .header-nav {
       display: flex;
-      gap: 16px;
+      align-items: center;
+      gap: 15px;
       font-size: 0.9rem;
     }
 
@@ -186,11 +225,50 @@
       color: var(--primary);
     }
 
+    .header-cta {
+      background: var(--primary);
+      color: #ffffff !important;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-weight: 600 !important;
+      font-size: 0.85rem;
+      transition: background 0.15s ease;
+    }
+
+    .header-cta:hover {
+      background: var(--primary-light);
+    }
+
     /* Main Article Container */
     .article-wrap {
       max-width: 820px;
-      margin: 32px auto 64px;
+      margin: 24px auto 0;
       padding: 0 20px;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .breadcrumb a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .breadcrumb .sep {
+      opacity: 0.5;
     }
 
     .article-card {
@@ -229,7 +307,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px 16px;
+      gap: 8px 14px;
       font-size: 0.9rem;
       color: var(--text-muted);
       padding-bottom: 24px;
@@ -692,53 +770,15 @@
       font-size: 0.97rem;
     }
 
-    /* Closing & Clinic CTA */
+    /* Closing & Series Navigation */
     .closing-section {
       margin-top: 44px;
       padding-top: 28px;
       border-top: 1px solid var(--border);
     }
 
-    .clinic-cta {
-      margin-top: 26px;
-      background: linear-gradient(135deg, #214539 0%, #2e5c4d 100%);
-      color: #ffffff;
-      border-radius: var(--radius-md);
-      padding: 26px 28px;
-    }
-
-    .clinic-cta-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      margin: 0 0 8px;
-      color: #ffffff;
-    }
-
-    .clinic-cta p {
-      color: rgba(255, 255, 255, 0.9);
-      font-size: 0.95rem;
-      margin: 0 0 14px;
-    }
-
-    .clinic-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 18px;
-      font-size: 0.88rem;
-      color: rgba(255, 255, 255, 0.86);
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .clinic-cta a {
-      color: #ffffff;
-      font-weight: 700;
-      text-decoration: underline;
-    }
-
-    /* Series Navigation */
     .series-nav {
-      margin-top: 28px;
+      margin-top: 26px;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
@@ -778,25 +818,228 @@
       color: var(--primary);
     }
 
-    /* Medical Disclaimer */
-    .medical-disclaimer {
-      margin-top: 24px;
-      padding: 14px 16px;
-      background: #f5f6f5;
-      border-radius: var(--radius-sm);
-      font-size: 0.84rem;
+    /* 신뢰 · 전환 하단 블록 */
+    .trust-section {
+      margin-top: 22px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(22px, 3.5vw, 32px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .doctor-header {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doctor-header img {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .doctor-header h2 {
+      margin: 0 0 4px;
+      padding-bottom: 0;
+      border-bottom: none;
+      font-size: 1.08rem;
+      color: #16241f;
+    }
+
+    .doctor-header p {
+      margin: 0;
+      font-size: 0.86rem;
       color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .clinic-info {
+      display: grid;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      margin-bottom: 20px;
+    }
+
+    .clinic-info div strong {
+      display: inline-block;
+      min-width: 70px;
+      color: var(--primary);
+    }
+
+    .clinic-info a {
+      color: var(--text-sub);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .clinic-info a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .cta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-primary,
+    .btn-outline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 16px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.93rem;
+      text-decoration: none;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-outline {
+      background: var(--bg-soft);
+      color: var(--primary);
+      border: 1px solid #cfe0d8;
+    }
+
+    .btn-outline:hover {
+      opacity: 0.9;
+    }
+
+    .policy-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .policy-box details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .policy-box details p {
+      margin: 8px 0 0;
+      line-height: 1.65;
+      color: var(--text-sub);
+    }
+
+    .disclaimer {
+      margin: 14px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: var(--bg-warm);
+      padding: 12px 14px;
+      border-radius: 10px;
       line-height: 1.6;
     }
 
+    .utility-actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-soft {
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-soft:hover {
+      background: var(--bg-soft);
+      color: var(--primary);
+    }
+
+    /* 모바일 하단 고정 전환 바 */
+    .mobile-bar {
+      display: none;
+    }
+
     /* Mobile Responsive */
+    @media (max-width: 820px) {
+      body {
+        padding-bottom: 86px;
+      }
+
+      .header-nav a:not(.header-cta) {
+        display: none;
+      }
+
+      .cta-row {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 100;
+        background: #ffffff;
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06);
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        display: grid;
+        grid-template-columns: 1fr 1.25fr 1fr;
+        gap: 8px;
+      }
+
+      .mobile-bar a {
+        text-align: center;
+        padding: 11px 6px;
+        border-radius: 10px;
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 0.85rem;
+      }
+
+      .m-sub {
+        background: var(--bg-soft);
+        color: var(--primary);
+      }
+
+      .m-main {
+        background: var(--primary);
+        color: #ffffff;
+      }
+    }
+
     @media (max-width: 680px) {
       body {
         font-size: 15.5px;
       }
 
       .article-wrap {
-        margin: 16px auto 44px;
+        margin: 16px auto 20px;
         padding: 0 12px;
       }
 
@@ -809,10 +1052,6 @@
       .series-nav {
         grid-template-columns: 1fr;
       }
-
-      .clinic-cta {
-        padding: 22px 20px;
-      }
     }
   </style>
 </head>
@@ -821,22 +1060,32 @@
     <div class="site-header-inner">
       <a class="brand-link" href="/">상동경희부부한의원</a>
       <nav class="header-nav" aria-label="주요 메뉴">
-        <a href="/posts/index.html">건강 칼럼 목록</a>
-        <a href="tel:032-205-0058">진료 문의</a>
+        <a href="/">홈</a>
+        <a href="/posts/index.html">진료 칼럼</a>
+        <a href="/#location">오시는 길</a>
+        <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="header-cta">네이버 예약</a>
       </nav>
     </div>
   </header>
 
   <main class="article-wrap">
+    <nav class="breadcrumb" aria-label="현재 위치">
+      <a href="/">홈</a>
+      <span class="sep">›</span>
+      <a href="/posts/index.html">진료 칼럼</a>
+      <span class="sep">›</span>
+      <span>자율신경실조증</span>
+    </nav>
+
     <article class="article-card">
       <!-- Header -->
       <header>
         <div class="series-badge">자율신경실조증 시리즈 · 1편 심장·호흡형</div>
         <h1 class="article-title">심전도 정상인데 가슴 두근거림·숨참이 계속된다면? 자율신경실조증 1편 [심장·호흡형]</h1>
         <div class="article-meta">
-          <span>작성: <strong>상동경희부부한의원 한방내과 전문의 박의근</strong></span>
+          <span>작성·검수: <strong>박의근 대표원장</strong> (한방내과 전문의)</span>
           <span>·</span>
-          <time datetime="2026-12-21">2026.12.21</time>
+          <span>발행 <time datetime="2026-12-21">2026.12.21</time> · 수정 <time datetime="2026-12-22">2026.12.22</time></span>
           <span>·</span>
           <span>읽는 시간 약 6분</span>
         </div>
@@ -1094,17 +1343,6 @@
         <p>검사에서 정상이라는 말을 들었는데도 두근거림과 숨참이 반복된다면, 내 몸이 <strong>‘지금 브레이크가 지쳤다’</strong>고 보내는 신호에 귀를 기울여야 할 때입니다. 같은 증상이라도 과각성인지, 전환 불안정인지, 체력 소진인지에 따라 풀어야 할 매듭이 다릅니다.</p>
         <p>원인을 알 수 없는 가슴 두근거림과 숨참으로 일상이 불안하시다면, 상동경희부부한의원 한방내과 전문의와 함께 현재의 자율신경 작동 패턴과 체력 상태를 차분히 점검해 보시기 바랍니다.</p>
 
-        <!-- Clinic Info CTA -->
-        <div class="clinic-cta">
-          <p class="clinic-cta-title">상동경희부부한의원 · 한방내과 전문의 진료</p>
-          <p>경희대학교 한방병원 수련 한방내과 전문의가 맥진·복진과 증상 패턴 분석을 바탕으로, 식약처 hGMP 규격품 약재를 원내 탕전실에서 개별 맞춤 처방합니다.</p>
-          <div class="clinic-meta">
-            <span>위치: 경기 부천시 상동로 105 현해프라자 301호 (상동역 6번 출구)</span>
-            <span>평일 밤 9시 야간진료 (접수 마감 8시) · 토요일 오후 3시</span>
-            <span>문의: <a href="tel:032-205-0058">032-205-0058</a></span>
-          </div>
-        </div>
-
         <!-- Series Navigation -->
         <nav class="series-nav" aria-label="시리즈 이동">
           <a class="series-nav-item" href="/posts/autonomic-00.html">
@@ -1116,12 +1354,70 @@
             <span class="series-nav-label">2편: 위장·인후형 자율신경실조증</span>
           </div>
         </nav>
-
-        <p class="medical-disclaimer">
-          안내: 본 글은 일반적인 의학 정보 제공을 목적으로 작성되었으며, 개인의 증상과 기저질환에 따라 치료 방법과 경과에 차이가 있을 수 있습니다. 정확한 진단과 치료 계획은 반드시 의료진과의 대면 진료를 통해 결정하시기 바랍니다.
-        </p>
       </footer>
     </article>
+
+    <!-- 신뢰 · 전환 하단 블록 -->
+    <section class="trust-section" aria-label="의료진 및 진료 안내">
+      <div class="doctor-header">
+        <img src="/doctor.jpg" alt="박의근 대표원장" onerror="this.style.display='none'" />
+        <div>
+          <h2>박의근 대표원장 · 한방내과 전문의</h2>
+          <p>경희대학교 한의과대학 졸업 · 경희대학교 한방병원 전문의 수련<br />전 가천대학교 한의과대학 겸임교수 · 현 상동경희부부한의원 대표원장</p>
+        </div>
+      </div>
+
+      <div class="clinic-info">
+        <div><strong>진료시간</strong> 평일 야간진료 ~21:00 (접수 마감 20:00) · 토요일 ~15:00 (접수 마감 14:20, 점심시간 없음)</div>
+        <div><strong>오시는 길</strong> 경기도 부천시 원미구 상동로 105 현해프라자 301호 (상동역 6번출구 30m)</div>
+        <div><strong>주차안내</strong> 건물 지하주차장 90분 무료 지원</div>
+        <div><strong>전화문의</strong> <a href="tel:032-205-0058">032-205-0058</a></div>
+      </div>
+
+      <div class="cta-row">
+        <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="btn-primary">네이버 예약하기</a>
+        <a href="tel:032-205-0058" class="btn-outline">전화 상담 032-205-0058</a>
+      </div>
+
+      <div class="policy-box">
+        <details>
+          <summary>이 글의 작성 및 검수 원칙 보기</summary>
+          <p>본 칼럼은 한방내과 전문의 박의근 원장이 한의표준임상진료지침과 국내외 의학 문헌을 근거로 직접 작성·검수하였습니다. 환자의 이해를 돕기 위한 건강 정보 제공이 목적이며, 개인별 진단과 처방은 내원 진료를 통해 결정됩니다.</p>
+        </details>
+
+        <p class="disclaimer">
+          ※ 본 글은 일반적인 의학 정보 제공을 목적으로 작성되었으며, 개인의 증상과 기저질환에 따라 치료 방법과 경과에 차이가 있을 수 있습니다. 정확한 진단과 치료 계획은 반드시 의료진과의 대면 진료를 통해 결정하시기 바랍니다.
+        </p>
+
+        <div class="utility-actions">
+          <button type="button" class="btn-soft" id="copyUrlBtn">링크 복사하기</button>
+          <a href="/posts/index.html" class="btn-soft">다른 진료 칼럼 보기</a>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <nav class="mobile-bar" aria-label="빠른 상담 및 예약">
+    <a href="tel:032-205-0058" class="m-sub">전화 상담</a>
+    <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="m-main">네이버 예약</a>
+    <a href="/#location" class="m-sub">오시는 길</a>
+  </nav>
+
+  <script>
+    (function () {
+      const copyBtn = document.getElementById('copyUrlBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            copyBtn.textContent = '링크가 복사되었습니다 ✓';
+            setTimeout(() => { copyBtn.textContent = '링크 복사하기'; }, 2000);
+          } catch {
+            alert('주소를 복사해 주세요: ' + window.location.href);
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
