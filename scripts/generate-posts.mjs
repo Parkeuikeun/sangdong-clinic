@@ -341,23 +341,44 @@ function buildDirectHtml({ title, slug, category, content, today }) {
     .replace(/\s+/g, ' ')
     .slice(0, 110);
 
+  const pageUrl = `${SITE_URL}/posts/${slug}.html`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'MedicalWebPage',
+    '@id': `${pageUrl}#webpage`,
+    url: pageUrl,
+    mainEntityOfPage: pageUrl,
+    inLanguage: 'ko-KR',
     headline: title,
+    description: plainSummary,
+    image: `${SITE_URL}/og-image.jpg`,
     datePublished: today,
     dateModified: today,
     author: {
       '@type': 'Physician',
+      '@id': `${SITE_URL}/#physician`,
       name: '박의근',
-      jobTitle: '한방내과 전문의 · 대표원장',
-      worksFor: {
-        '@type': 'MedicalClinic',
-        name: '상동경희부부한의원',
-        telephone: '032-205-0058',
+      jobTitle: '대표원장 / 한방내과 전문의',
+      medicalSpecialty: 'Internal Medicine',
+    },
+    reviewedBy: {
+      '@id': `${SITE_URL}/#physician`,
+    },
+    publisher: {
+      '@type': 'MedicalClinic',
+      '@id': `${SITE_URL}/#clinic`,
+      name: '상동경희부부한의원',
+      url: `${SITE_URL}/`,
+      telephone: '+82-32-205-0058',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '상동로 105, 현해프라자 3층 301호',
+        addressLocality: '부천시 원미구',
+        addressRegion: '경기도',
+        postalCode: '14543',
+        addressCountry: 'KR',
       },
     },
-    url: `${SITE_URL}/posts/${slug}.html`,
   };
 
   return `<!DOCTYPE html>
@@ -367,17 +388,20 @@ function buildDirectHtml({ title, slug, category, content, today }) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(title)} | 상동경희부부한의원</title>
   <meta name="description" content="${escapeHtml(plainSummary)}" />
-  <link rel="canonical" href="${SITE_URL}/posts/${slug}.html" />
-  <meta property="og:title" content="${escapeHtml(title)}" />
-  <meta property="og:description" content="${escapeHtml(plainSummary)}" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="${pageUrl}" />
   <meta property="og:type" content="article" />
-  <meta property="og:url" content="${SITE_URL}/posts/${slug}.html" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:site_name" content="상동경희부부한의원" />
+  <meta property="og:title" content="${escapeHtml(title)} | 상동경희부부한의원" />
+  <meta property="og:description" content="${escapeHtml(plainSummary)}" />
+  <meta property="og:url" content="${pageUrl}" />
   <meta property="og:image" content="${SITE_URL}/og-image.jpg" />
   <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>
   <style>
     :root {
       --bg: #faf9f6; --card: #ffffff; --text: #162330;
-      --muted: #5a6570; --accent: #4e7833; --accent-soft: #eef4ea; --border: #e6e3dc;
+      --muted: #5a6570; --accent: #5e7a68; --accent-soft: #eef3f0; --border: #e6e3dc;
     }
     * { box-sizing: border-box; }
     body {
@@ -400,10 +424,10 @@ function buildDirectHtml({ title, slug, category, content, today }) {
     }
     .meta { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
     .badge { background: var(--accent-soft); color: var(--accent); padding: 3px 10px; border-radius: 999px; font-weight: 600; }
-    h1 { font-size: 26px; line-height: 1.38; margin: 0 0 22px; letter-spacing: -0.02em; }
+    h1 { font-size: 26px; line-height: 1.38; margin: 0 0 22px; letter-spacing: -0.02em; word-break: keep-all; }
     h2 { font-size: 20px; margin: 30px 0 12px; padding-left: 10px; border-left: 4px solid var(--accent); }
     h3 { font-size: 17px; margin: 22px 0 8px; }
-    p { margin: 0 0 16px; }
+    p { margin: 0 0 16px; word-break: keep-all; }
     ul, ol { margin: 0 0 18px; padding-left: 22px; }
     li { margin-bottom: 6px; }
     blockquote {
@@ -456,8 +480,8 @@ function buildDirectHtml({ title, slug, category, content, today }) {
         <img src="/doctor.jpg" alt="박의근 대표원장" />
         <div>
           <strong>박의근 대표원장 · 한방내과 전문의</strong>
-          경희대학교 한의과대학 졸업 · 전 가천대학교 한의과대학 겸임교수<br />
-          부천시 원미구 상동로 105 현해프라자 301호 (상동역 6번출구 30m)
+          경희대학교 한의과대학 졸업 · 경희의료원 한방내과 전문의 · 전 가천대학교 한의과대학 겸임교수<br />
+          경기도 부천시 원미구 상동로 105 현해프라자 3층 301호 (상동역 6번출구 30m)
         </div>
       </div>
       <div class="notice">
@@ -499,9 +523,9 @@ async function generateWithGemini({ title, slug, category, content, mode, today 
 ${modeInstruction}
 
 [기관 고정 정보]
-- 기관명: 상동경희부부한의원 (대표원장 박의근, 경희대 한의과대학 졸업, 한방내과 전문의, 전 가천대 한의과대학 겸임교수)
-- 주소: 경기도 부천시 원미구 상동로 105 현해프라자 301호 (상동역 6번출구 30m, 지하주차장 90분 지원)
-- 전화: 032-205-0058 / 예약: https://booking.naver.com/booking/13/bizes/263980
+- 기관명: 상동경희부부한의원 (대표원장 박의근, 경희대 한의과대학 졸업, 경희의료원 한방내과 전문의, 전 가천대 한의과대학 겸임교수)
+- 주소: 경기도 부천시 원미구 상동로 105, 현해프라자 3층 301호 (우편번호 14543, 상동역 6번출구 30m, 지하주차장 90분 지원)
+- 전화: 032-205-0058 (+82-32-205-0058) / 예약: https://booking.naver.com/booking/13/bizes/263980
 - 진료시간: 평일 밤 9시 야간진료(접수 마감 8시), 토요일 오후 3시(접수 마감 2시 20분, 점심시간 없음)
 - 사이트 주소: ${SITE_URL}
 - 글 URL: ${SITE_URL}/posts/${slug}.html
@@ -510,8 +534,8 @@ ${modeInstruction}
 [품질 · 의료법 · 디자인 원칙]
 1. 의료법 준수: "완치", "100%", "무조건", "최고" 같은 단정·과장·최상급·비교 표현 금지. 기질적 질환 우선 감별 신호와 치료 반응 개인차 안내 문구를 자연스럽게 포함.
 2. 글 구성: 첫 화면 핵심 요약(3줄 이내) → 환자 증상 공감 → 원인·생리 기전 설명 → 생활 관리/진료 기준 → 정리 표 또는 체크리스트 → 자주 묻는 질문(FAQ) 3개.
-3. HTML 디자인: 배경 #faf9f6, 카드 #ffffff, 글자 #162330, 포인트 #4e7833, 연녹색 #eef4ea, 테두리 #e6e3dc. 반응형 모바일 최적화, 상단 헤더(홈/진료 칼럼/전화), 하단 고정 전화·네이버 예약 바 포함.
-4. SEO/GEO: <head>에 canonical·OG 태그·JSON-LD(MedicalWebPage + FAQPage) 포함. 내부 링크는 상대 경로(/, /posts/index.html, /doctor.jpg) 사용.
+3. HTML 디자인: 배경 #faf9f6, 카드 #ffffff, 글자 #162330, 포인트 #5e7a68, 연녹색 #eef3f0, 테두리 #e6e3dc. 반응형 모바일 최적화, 상단 헤더(홈/진료 칼럼/전화), 하단 고정 전화·네이버 예약 바 포함.
+4. SEO/GEO: <head>에 canonical·OG 태그·JSON-LD(@graph로 MedicalWebPage + FAQPage 구성, author/reviewedBy @id는 "${SITE_URL}/#physician", publisher @id는 "${SITE_URL}/#clinic", postalCode "14543" 포함). 내부 링크는 상대 경로(/, /posts/index.html, /doctor.jpg) 사용.
 5. 네이버 블로그 원고(naverMarkdown): 홈페이지 글과 도입부·비유·소제목·표현을 다르게 리라이팅(공감형 구어체 + 모바일 짧은 줄바꿈 + [사진 1: ...] 추천 위치 3곳 표시).
 
 [입력 자료]
@@ -628,6 +652,50 @@ function updateSitemap({ slug, today }) {
   fs.writeFileSync(sitemapPath, xml, 'utf8');
 }
 
+function updateLlmsTxt({ slug, headline, summary }) {
+  const llmsPath = 'llms.txt';
+  if (!fs.existsSync(llmsPath)) {
+    console.log('llms.txt 파일이 없어 갱신을 건너뜁니다.');
+    return;
+  }
+
+  let text = fs.readFileSync(llmsPath, 'utf8');
+  const loc = `${SITE_URL}/posts/${slug}.html`;
+  const cleanTitle = String(headline || slug)
+    .replace(/[\r\n\[\]]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const cleanSummary = String(summary || '')
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const entry = cleanSummary
+    ? `- [${cleanTitle}](${loc}): ${cleanSummary}`
+    : `- [${cleanTitle}](${loc})`;
+
+  const escapedLoc = loc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const existingLineRegex = new RegExp(`^- \\[[^\\]]*\\]\\(${escapedLoc}\\).*$`, 'm');
+
+  if (existingLineRegex.test(text)) {
+    text = text.replace(existingLineRegex, entry);
+    fs.writeFileSync(llmsPath, text, 'utf8');
+    console.log(`llms.txt의 기존 항목(${loc})을 갱신했습니다.`);
+    return;
+  }
+
+  const marker = '<!-- AUTO-LLMS-POSTS-START -->';
+  if (text.includes(marker)) {
+    text = text.replace(marker, `${marker}\n${entry}`);
+  } else if (text.includes('## 주요 페이지 및 전문 칼럼')) {
+    text = `${text.trimEnd()}\n${entry}\n`;
+  } else {
+    text = `${text.trimEnd()}\n\n## 주요 페이지 및 전문 칼럼\n${entry}\n`;
+  }
+
+  fs.writeFileSync(llmsPath, text, 'utf8');
+  console.log(`llms.txt에 새 항목(${loc})을 추가했습니다.`);
+}
+
 async function main() {
   if (process.argv.includes('--mark-status')) {
     await runMarkStatusOnly();
@@ -719,6 +787,7 @@ async function main() {
             summary,
           });
           updateSitemap({ slug, today });
+          updateLlmsTxt({ slug, headline, summary });
 
           processedIds.push(item.page.id);
           headlines.push(headline);
@@ -757,6 +826,7 @@ async function main() {
             summary,
           });
           updateSitemap({ slug, today });
+          updateLlmsTxt({ slug, headline: item.rawTitle, summary });
 
           processedIds.push(item.page.id);
           headlines.push(item.rawTitle);
@@ -833,6 +903,7 @@ async function main() {
       summary,
     });
     updateSitemap({ slug, today });
+    updateLlmsTxt({ slug, headline, summary });
 
     processedIds.push(item.page.id);
     generatedEntries.push({ slug, mode: item.mode, headline, summary });
@@ -865,7 +936,7 @@ async function main() {
     '### 원장님 최종 확인 체크리스트',
     '- [ ] 의학적 내용 정확성 및 진료 기준 확인',
     '- [ ] 의료법 위반 소지(과장·단정·비교 표현) 없는지 확인',
-    '- [ ] `posts/파일명.html`, `posts/index.html`, `sitemap.xml` 변경 내용 확인',
+    '- [ ] `posts/파일명.html`, `posts/index.html`, `sitemap.xml`, `llms.txt` 변경 내용 확인',
     '- [ ] 네이버 블로그 병행 원고는 `naver-drafts/` 폴더에서 복사해 사용',
   ]
     .filter((line) => line !== undefined)
