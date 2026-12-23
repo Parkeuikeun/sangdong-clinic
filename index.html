@@ -122,11 +122,28 @@
         ],
         "founder": { "@id": "https://khbbclinic.com/#physician" },
         "employee": { "@id": "https://khbbclinic.com/#physician" },
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "telephone": "+82-32-205-0058",
+            "contactType": "customer service",
+            "areaServed": "KR",
+            "availableLanguage": ["Korean"]
+          },
+          {
+            "@type": "ContactPoint",
+            "url": "https://pf.kakao.com/_xjkjxkxj/chat",
+            "contactType": "customer support",
+            "areaServed": "KR",
+            "availableLanguage": ["Korean"]
+          }
+        ],
         "sameAs": [
           "https://blog.naver.com/kmdpek",
           "https://map.naver.com/p/entry/place/1294141734",
           "https://booking.naver.com/booking/13/bizes/263980",
-          "https://www.instagram.com/sdkhbbhew/"
+          "https://www.instagram.com/sdkhbbhew/",
+          "https://pf.kakao.com/_xjkjxkxj/chat"
         ]
       },
       {
@@ -430,9 +447,12 @@
       </div>
       <div class="px-5 py-4 bg-ivory flex flex-col gap-1.5">
         <div class="text-[12px] text-muted">평일 밤 9시 야간진료(접수 마감 20시) · 토요일 15시(마감 14:20) · 지하주차 90분</div>
-        <div class="flex items-center justify-between pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <a href="tel:032-205-0058" class="text-[15px] font-semibold text-ink">032-205-0058</a>
-          <a href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener noreferrer" class="text-[13px] font-medium text-sage underline underline-offset-4">공식 블로그 ↗</a>
+          <div class="flex items-center gap-3">
+            <a href="https://pf.kakao.com/_xjkjxkxj/chat" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[13px] font-semibold text-ink underline underline-offset-4 decoration-[#C9B000]">카톡 상담 ↗</a>
+            <a href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener noreferrer" class="text-[13px] font-medium text-sage underline underline-offset-4">공식 블로그 ↗</a>
+          </div>
         </div>
       </div>
     </div>
@@ -464,18 +484,24 @@
             </p>
 
             <!-- Hero CTAs -->
-            <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="bg-sage text-white hover:bg-sageHover font-semibold text-[15px] px-6 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <div class="pt-1 grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
+              <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="col-span-2 bg-sage text-white hover:bg-sageHover font-semibold text-[15px] sm:text-[14.5px] px-5 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm whitespace-nowrap">
+                <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                 </svg>
-                네이버로 1분 만에 초진 예약
+                <span class="sm:hidden">네이버로 1분 만에 초진 예약</span>
+                <span class="hidden sm:inline">네이버 1분 예약</span>
               </a>
-              <a href="tel:032-205-0058" class="border border-goldBorder bg-white hover:bg-goldSoft/60 text-ink font-medium text-[15px] px-6 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2">
-                <svg class="w-4 h-4 text-sage" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <a href="https://pf.kakao.com/_xjkjxkxj/chat" target="_blank" rel="noopener noreferrer" class="border border-[#E5D58E] bg-[#FFFDF2] hover:bg-[#FFF6CC] text-ink font-semibold text-[14.5px] px-4 sm:px-5 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 whitespace-nowrap">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FEE500" stroke="#C9B000" stroke-width="0.7" d="M12 3.2c-5.3 0-9.6 3.36-9.6 7.5 0 2.66 1.78 4.99 4.46 6.32-.16.58-.59 2.14-.67 2.47-.11.42.15.42.32.3.13-.09 2.09-1.42 2.94-2 .82.13 1.68.2 2.55.2 5.3 0 9.6-3.36 9.6-7.5S17.3 3.2 12 3.2z"/><circle cx="8.5" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="12" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="15.5" cy="10.7" r="1.05" fill="#3C1E1E"/></svg>
+                <span>카카오톡 상담</span>
+              </a>
+              <a href="tel:032-205-0058" class="border border-goldBorder bg-white hover:bg-goldSoft/60 text-ink font-medium text-[14.5px] px-4 sm:px-5 py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 whitespace-nowrap">
+                <svg class="w-4 h-4 text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
                 </svg>
-                전화 문의 032-205-0058
+                <span class="sm:hidden">전화 문의</span>
+                <span class="hidden sm:inline">032-205-0058</span>
               </a>
             </div>
 
@@ -1640,6 +1666,10 @@
                   032-205-0058
                 </a>
                 <p class="text-[12.5px] text-muted mt-1.5">진료 시간 내 친절히 안내해 드립니다.</p>
+                <a href="https://pf.kakao.com/_xjkjxkxj/chat" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 rounded-lg border border-[#E5D58E] bg-[#FFFDF2] hover:bg-[#FFF6CC] text-[12.5px] font-semibold text-ink transition-colors">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FEE500" stroke="#C9B000" stroke-width="0.7" d="M12 3.2c-5.3 0-9.6 3.36-9.6 7.5 0 2.66 1.78 4.99 4.46 6.32-.16.58-.59 2.14-.67 2.47-.11.42.15.42.32.3.13-.09 2.09-1.42 2.94-2 .82.13 1.68.2 2.55.2 5.3 0 9.6-3.36 9.6-7.5S17.3 3.2 12 3.2z"/><circle cx="8.5" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="12" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="15.5" cy="10.7" r="1.05" fill="#3C1E1E"/></svg>
+                  <span>카카오톡 1:1 상담 ↗</span>
+                </a>
               </div>
               <div class="rounded-2xl border border-hairline bg-white p-5">
                 <div class="text-[12px] text-muted mb-1.5">대중교통 · 주차 안내</div>
@@ -1798,9 +1828,13 @@
                 가장 불편한 증상만 편하게 남겨주셔도 충분합니다. 평일 밤 9시 야간진료(접수 마감 20시), 토요일 점심없는 진료(접수 마감 14시 20분), 지하주차 90분 지원으로 편하게 방문하실 수 있습니다.
               </p>
             </div>
-            <div class="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col gap-3">
+            <div class="lg:col-span-5 flex flex-col gap-2.5">
               <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="w-full bg-sage text-white hover:bg-sageHover font-semibold text-[15px] px-5 py-3.5 rounded-xl transition-colors flex items-center justify-between shadow-sm">
                 <span>네이버 1분 예약</span>
+                <span>↗</span>
+              </a>
+              <a href="https://pf.kakao.com/_xjkjxkxj/chat" target="_blank" rel="noopener noreferrer" class="w-full border border-[#E5D58E] bg-[#FFFDF2] hover:bg-[#FFF6CC] text-ink font-semibold text-[15px] px-5 py-3.5 rounded-xl transition-colors flex items-center justify-between">
+                <span class="inline-flex items-center gap-2"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FEE500" stroke="#C9B000" stroke-width="0.7" d="M12 3.2c-5.3 0-9.6 3.36-9.6 7.5 0 2.66 1.78 4.99 4.46 6.32-.16.58-.59 2.14-.67 2.47-.11.42.15.42.32.3.13-.09 2.09-1.42 2.94-2 .82.13 1.68.2 2.55.2 5.3 0 9.6-3.36 9.6-7.5S17.3 3.2 12 3.2z"/><circle cx="8.5" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="12" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="15.5" cy="10.7" r="1.05" fill="#3C1E1E"/></svg><span>카카오톡 1:1 상담</span></span>
                 <span>↗</span>
               </a>
               <a href="tel:032-205-0058" class="w-full border border-hairline bg-white hover:bg-ivory text-ink font-semibold text-[15px] px-5 py-3.5 rounded-xl transition-colors flex items-center justify-between">
@@ -1823,6 +1857,7 @@
           <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mb-6 text-ink/85">
             <button type="button" onclick="openModal('privacyModal')" class="font-semibold text-ink underline underline-offset-4 decoration-goldBorder hover:decoration-sage">개인정보처리방침</button>
             <button type="button" onclick="openModal('feeModal')" class="hover:text-sage transition-colors">급여 · 비급여 진료비 안내</button>
+            <a href="https://pf.kakao.com/_xjkjxkxj/chat" target="_blank" rel="noopener noreferrer" class="hover:text-sage transition-colors">카카오톡 상담 ↗</a>
             <a href="https://map.naver.com/p/entry/place/1294141734" target="_blank" rel="noopener noreferrer" class="hover:text-sage transition-colors">네이버 플레이스 ↗</a>
             <a href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener noreferrer" class="hover:text-sage transition-colors">공식 블로그 ↗</a>
           </div>
@@ -1840,20 +1875,24 @@
     </section>
   </main>
 
-  <!-- ==================== 12. MOBILE FIXED BOTTOM CTA BAR (기존 구성 유지) ==================== -->
+  <!-- ==================== 12. MOBILE FIXED BOTTOM CTA BAR ==================== -->
   <div class="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-hairline shadow-[0_-4px_16px_rgba(43,46,44,0.08)]">
-    <div class="grid grid-cols-2 h-[64px]">
-      <a href="tel:032-205-0058" class="flex items-center justify-center gap-2 text-ink hover:bg-ivory transition-colors border-r border-hairline font-semibold text-[14px]">
-        <svg class="w-4 h-4 text-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+    <div class="grid grid-cols-3 h-[64px]">
+      <a href="tel:032-205-0058" class="flex items-center justify-center gap-1.5 text-ink hover:bg-ivory transition-colors border-r border-hairline font-semibold text-[13px] whitespace-nowrap">
+        <svg class="w-4 h-4 text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
         </svg>
         <span>전화 문의</span>
       </a>
-      <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 bg-sage text-white font-semibold text-[14px]">
-        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+      <a href="https://pf.kakao.com/_xjkjxkxj/chat" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 bg-[#FFFDF2] hover:bg-[#FFF6CC] text-ink transition-colors border-r border-hairline font-semibold text-[13px] whitespace-nowrap">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FEE500" stroke="#C9B000" stroke-width="0.7" d="M12 3.2c-5.3 0-9.6 3.36-9.6 7.5 0 2.66 1.78 4.99 4.46 6.32-.16.58-.59 2.14-.67 2.47-.11.42.15.42.32.3.13-.09 2.09-1.42 2.94-2 .82.13 1.68.2 2.55.2 5.3 0 9.6-3.36 9.6-7.5S17.3 3.2 12 3.2z"/><circle cx="8.5" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="12" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="15.5" cy="10.7" r="1.05" fill="#3C1E1E"/></svg>
+        <span>카톡 상담</span>
+      </a>
+      <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 bg-sage text-white font-semibold text-[13px] whitespace-nowrap">
+        <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
         </svg>
-        <span>네이버 1분 예약</span>
+        <span>네이버 예약</span>
       </a>
     </div>
   </div>
@@ -1875,7 +1914,13 @@
         <span class="text-[12.5px] font-medium text-muted group-hover:text-sage tabular-nums">032-205-0058</span>
       </button>
 
-      <!-- 2) 네이버 예약 (세이지그린 강조) -->
+      <!-- 2) 카카오톡 상담 -->
+      <a href="https://pf.kakao.com/_xjkjxkxj/chat" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13.5px] font-semibold text-ink hover:bg-[#FFF6CC] transition-colors whitespace-nowrap">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FEE500" stroke="#C9B000" stroke-width="0.7" d="M12 3.2c-5.3 0-9.6 3.36-9.6 7.5 0 2.66 1.78 4.99 4.46 6.32-.16.58-.59 2.14-.67 2.47-.11.42.15.42.32.3.13-.09 2.09-1.42 2.94-2 .82.13 1.68.2 2.55.2 5.3 0 9.6-3.36 9.6-7.5S17.3 3.2 12 3.2z"/><circle cx="8.5" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="12" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="15.5" cy="10.7" r="1.05" fill="#3C1E1E"/></svg>
+        <span>카톡상담</span>
+      </a>
+
+      <!-- 3) 네이버 예약 (세이지그린 강조) -->
       <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sage hover:bg-sageHover text-white text-[13.5px] font-semibold transition-colors shadow-sm whitespace-nowrap">
         <svg class="w-4 h-4 text-white/95 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
@@ -1883,7 +1928,7 @@
         <span>네이버 예약</span>
       </a>
 
-      <!-- 3) 블로그 -->
+      <!-- 4) 블로그 -->
       <a href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13.5px] font-semibold text-ink hover:bg-ivory transition-colors whitespace-nowrap">
         <svg class="w-4 h-4 text-[#9C8253] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
@@ -1891,7 +1936,7 @@
         <span>블로그</span>
       </a>
 
-      <!-- 4) 오시는 길 -->
+      <!-- 5) 오시는 길 -->
       <a href="#location" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13.5px] font-semibold text-ink hover:bg-ivory transition-colors whitespace-nowrap">
         <svg class="w-4 h-4 text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
