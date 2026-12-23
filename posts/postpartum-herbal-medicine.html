@@ -47,9 +47,26 @@
         "addressRegion": "경기도",
         "addressCountry": "KR"
       },
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "telephone": "+82-32-205-0058",
+          "contactType": "customer service",
+          "areaServed": "KR",
+          "availableLanguage": ["Korean"]
+        },
+        {
+          "@type": "ContactPoint",
+          "url": "https://pf.kakao.com/_xjkjxkxj/chat",
+          "contactType": "customer support",
+          "areaServed": "KR",
+          "availableLanguage": ["Korean"]
+        }
+      ],
       "sameAs": [
         "https://blog.naver.com/kmdpek",
-        "https://www.instagram.com/sdkhbbhew/"
+        "https://www.instagram.com/sdkhbbhew/",
+        "https://pf.kakao.com/_xjkjxkxj/chat"
       ]
     },
     {
@@ -1031,6 +1048,174 @@
       line-height: 1;
     }
 
+
+    /* Header Kakao Link */
+    .header-kakao {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFFDF2;
+      color: var(--text-main) !important;
+      border: 1px solid #E5D58E;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: background 0.2s ease;
+    }
+
+    .header-kakao:hover {
+      background: #FFF6CC;
+      text-decoration: none;
+    }
+
+    /* Soft Casual Inquiry Box (Low-Barrier CTA inside article) */
+    .soft-consult-box {
+      margin-top: 34px;
+      padding: 26px 28px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #FFFDF5 0%, var(--bg-page) 58%, var(--bg-sage-soft) 100%);
+      border: 1px solid #E5D58E;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .soft-consult-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6B5614;
+      background: #FFF6CC;
+      border: 1px solid #E5D58E;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 11px;
+    }
+
+    .soft-consult-box h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      line-height: 1.42;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .soft-consult-box p {
+      margin: 0 0 14px;
+      font-size: 14.8px;
+      line-height: 1.72;
+      color: var(--text-body);
+    }
+
+    .consult-topic-label {
+      display: block;
+      font-size: 12.2px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .consult-topic-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .consult-topic-chip {
+      font-size: 12.8px;
+      font-weight: 600;
+      color: var(--text-body);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .soft-consult-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-kakao-soft {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: #FFF8D6;
+      color: var(--text-main) !important;
+      border: 1px solid #DFC96B;
+      font-weight: 700;
+      font-size: 14.8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-kakao-soft:hover {
+      background: #FFF0AD;
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-phone-quiet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #FFFFFF;
+      color: var(--text-main) !important;
+      border: 1px solid var(--border-subtle);
+      font-weight: 600;
+      font-size: 14.5px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-phone-quiet:hover {
+      background: var(--bg-ivory);
+      border-color: var(--sage-light);
+      text-decoration: none;
+    }
+
+    /* Kakao button inside dark sage CTA card */
+    .btn-kakao-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: #FFFDF2;
+      color: var(--text-main) !important;
+      border: 1px solid #E5D58E;
+      font-weight: 700;
+      font-size: 14.8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-kakao-cta:hover {
+      background: #FFF6CC;
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    /* Floating Bar Kakao Button */
+    .floating-bar a.float-kakao {
+      background: #FFFDF2;
+      border: 1px solid #E5D58E;
+      color: var(--text-main);
+    }
+
+    .floating-bar a.float-kakao:hover {
+      background: #FFF6CC;
+      color: var(--text-main);
+    }
+
     /* Footer */
     .site-footer {
       border-top: 1px solid var(--border-subtle);
@@ -1119,26 +1304,44 @@
       }
 
       /* Mobile Bottom Sticky Bar */
+      .soft-consult-box {
+        padding: 20px 18px;
+      }
+
+      .soft-consult-actions a {
+        flex: 1 1 100%;
+      }
+
+      .page-wrap {
+        padding: 22px 15px 108px;
+      }
+
       .floating-bar {
         left: 12px;
         right: 12px;
-        bottom: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
         flex-direction: row;
         justify-content: space-around;
+        gap: 6px;
         padding: 7px;
+      }
+
+      .floating-bar a.hide-mobile {
+        display: none;
       }
 
       .floating-bar a,
       .floating-bar button {
         width: auto;
         flex: 1;
-        flex-direction: row;
-        padding: 10px 8px;
-        font-size: 12.5px;
+        flex-direction: column;
+        padding: 8px 4px;
+        font-size: 11.2px;
+        white-space: nowrap;
+        gap: 3px;
       }
     }
   </style>
-  <meta property="og:image" content="https://khbbclinic.com/og-image.jpg" />
 </head>
 <body>
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
@@ -1154,6 +1357,7 @@
         <a href="https://khbbclinic.com/">홈</a>
         <a href="https://khbbclinic.com/#columns">의학칼럼</a>
         <a href="#clinic-cta">진료안내</a>
+        <a class="header-kakao" href="https://pf.kakao.com/_xjkjxkxj/chat" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><path fill="#FEE500" stroke="#C9B000" stroke-width="0.7" d="M12 3.2c-5.3 0-9.6 3.36-9.6 7.5 0 2.66 1.78 4.99 4.46 6.32-.16.58-.59 2.14-.67 2.47-.11.42.15.42.32.3.13-.09 2.09-1.42 2.94-2 .82.13 1.68.2 2.55.2 5.3 0 9.6-3.36 9.6-7.5S17.3 3.2 12 3.2z"/><circle cx="8.5" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="12" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="15.5" cy="10.7" r="1.05" fill="#3C1E1E"/></svg><span>카톡 상담</span></a>
         <a class="header-cta" href="tel:032-205-0058">전화 문의</a>
       </nav>
     </div>
@@ -1421,6 +1625,24 @@
             </details>
           </div>
         </section>
+
+        <!-- Soft Casual Consultation Box -->
+        <aside class="soft-consult-box" aria-label="편하게 문의하기 안내">
+          <span class="soft-consult-pill">편한 문의 · 예약 전 OK</span>
+          <h3>내 상황에 맞는지 궁금하신가요? 어떤 질문이든 편하게 물어보세요</h3>
+          <p>진료나 처방을 결정하기 전이라도 괜찮습니다. 현재 몸 상태, 수유 계획, 복용 중인 양약, 비용·방문 시간 등 사소한 궁금증까지 카카오톡으로 부담 없이 남겨주세요. 진료시간 내 확인 후 차분히 안내해 드리며, 진료 외 시간에 남기신 메시지는 다음 진료 시작 후 순차적으로 답변드립니다.</p>
+          <span class="consult-topic-label">이런 가벼운 질문도 괜찮아요</span>
+          <div class="consult-topic-chips">
+            <span class="consult-topic-chip">조리원 입소 중 언제부터?</span>
+            <span class="consult-topic-chip">모유수유·단유 계획과 처방</span>
+            <span class="consult-topic-chip">제왕절개 후 양약 병용</span>
+            <span class="consult-topic-chip">진료비·방문 시간 가벼운 질문</span>
+          </div>
+          <div class="soft-consult-actions">
+            <a class="btn-kakao-soft" href="https://pf.kakao.com/_xjkjxkxj/chat" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><path fill="#FEE500" stroke="#C9B000" stroke-width="0.7" d="M12 3.2c-5.3 0-9.6 3.36-9.6 7.5 0 2.66 1.78 4.99 4.46 6.32-.16.58-.59 2.14-.67 2.47-.11.42.15.42.32.3.13-.09 2.09-1.42 2.94-2 .82.13 1.68.2 2.55.2 5.3 0 9.6-3.36 9.6-7.5S17.3 3.2 12 3.2z"/><circle cx="8.5" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="12" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="15.5" cy="10.7" r="1.05" fill="#3C1E1E"/></svg><span>카카오톡으로 편하게 물어보기 ↗</span></a>
+            <a class="btn-phone-quiet" href="tel:032-205-0058">전화 문의 (032-205-0058)</a>
+          </div>
+        </aside>
       </div>
 
       <!-- Trust & Conversion Bottom Blocks -->
@@ -1449,16 +1671,16 @@
         <section class="cta-card" id="clinic-cta" aria-label="상동경희부부한의원 진료 및 문의 안내">
           <h2>상동경희부부한의원 산후 회복 진료 안내</h2>
           <p class="cta-desc">
-            출산 후 자궁 회복, 산후풍 예방, 모유수유 중 한약 복용 가능 여부가 궁금하시다면 현재 산후 경과와 복용 중인 약물을 바탕으로 편하게 상담받아 보실 수 있습니다.
+            진료 예약 전이라도 출산 후 자궁 회복, 산후풍 관리, 모유수유 중 복용 여부, 복용 중인 약물, 진료비·주차 등 궁금한 점이 있다면 어떤 내용이든 편하게 남겨주세요.
           </p>
           <div class="clinic-info-grid">
             <div class="clinic-info-item">
               <strong>오시는 길</strong>
-              경기도 부천시 상동로 105 현해프라자 301호<br />(지하철 7호선 상동역 6번 출구 인근)
+              경기도 부천시 원미구 상동로 105 현해프라자 301호<br />(상동역 6번 출구 30m · 건물 지하주차 90분 지원)
             </div>
             <div class="clinic-info-item">
               <strong>진료 시간</strong>
-              평일 매일 야간진료 밤 9시까지<br />토요일 오후 3시까지
+              평일 밤 9시 야간진료 (접수 마감 20:00)<br />토요일 오후 3시 (접수 마감 14:20)
             </div>
             <div class="clinic-info-item">
               <strong>문의 전화</strong>
@@ -1466,7 +1688,9 @@
             </div>
           </div>
           <div class="cta-actions">
+            <a class="btn-kakao-cta" href="https://pf.kakao.com/_xjkjxkxj/chat" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><path fill="#FEE500" stroke="#C9B000" stroke-width="0.7" d="M12 3.2c-5.3 0-9.6 3.36-9.6 7.5 0 2.66 1.78 4.99 4.46 6.32-.16.58-.59 2.14-.67 2.47-.11.42.15.42.32.3.13-.09 2.09-1.42 2.94-2 .82.13 1.68.2 2.55.2 5.3 0 9.6-3.36 9.6-7.5S17.3 3.2 12 3.2z"/><circle cx="8.5" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="12" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="15.5" cy="10.7" r="1.05" fill="#3C1E1E"/></svg><span>카카오톡 1:1 편한 상담</span></a>
             <a class="btn-primary" href="tel:032-205-0058">전화 상담 연결</a>
+            <a class="btn-outline" href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer">네이버 예약</a>
             <a class="btn-outline" href="https://khbbclinic.com/">홈페이지 메인으로</a>
             <a class="btn-outline" href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
             <a class="btn-outline" href="https://www.instagram.com/sdkhbbhew/" target="_blank" rel="noopener noreferrer">인스타그램</a>
@@ -1483,11 +1707,15 @@
 
   <!-- Desktop Floating Bar / Mobile Bottom Bar -->
   <aside class="floating-bar" aria-label="빠른 메뉴">
+    <a class="float-kakao" href="https://pf.kakao.com/_xjkjxkxj/chat" target="_blank" rel="noopener noreferrer" aria-label="카카오톡 상담">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><path fill="#FEE500" stroke="#C9B000" stroke-width="0.7" d="M12 3.2c-5.3 0-9.6 3.36-9.6 7.5 0 2.66 1.78 4.99 4.46 6.32-.16.58-.59 2.14-.67 2.47-.11.42.15.42.32.3.13-.09 2.09-1.42 2.94-2 .82.13 1.68.2 2.55.2 5.3 0 9.6-3.36 9.6-7.5S17.3 3.2 12 3.2z"/><circle cx="8.5" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="12" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="15.5" cy="10.7" r="1.05" fill="#3C1E1E"/></svg>
+      <span>카톡상담</span>
+    </a>
     <a class="float-call" href="tel:032-205-0058" aria-label="전화 문의">
       <span class="float-ico" aria-hidden="true">&#9742;</span>
       <span>전화문의</span>
     </a>
-    <a href="#clinic-cta" aria-label="진료안내">
+    <a class="hide-mobile" href="#clinic-cta" aria-label="진료안내">
       <span class="float-ico" aria-hidden="true">&#128205;</span>
       <span>진료안내</span>
     </a>
@@ -1508,6 +1736,7 @@
       </div>
       <div class="footer-links">
         <a href="https://khbbclinic.com/">홈페이지</a>
+        <a href="https://pf.kakao.com/_xjkjxkxj/chat" target="_blank" rel="noopener noreferrer">카카오톡 상담</a>
         <a href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener noreferrer">블로그</a>
         <a href="https://www.instagram.com/sdkhbbhew/" target="_blank" rel="noopener noreferrer">인스타그램</a>
       </div>
