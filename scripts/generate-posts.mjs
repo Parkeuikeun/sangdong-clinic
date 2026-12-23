@@ -10,8 +10,6 @@ const MAX_POSTS = Number(process.env.MAX_POSTS || '1');
 const SITE_URL = 'https://khbbclinic.com';
 const BOOKING_URL = 'https://booking.naver.com/booking/13/bizes/263980';
 const CLINIC_PHONE = '032-205-0058';
-const KAKAO_URL = 'https://pf.kakao.com/_xjkjxkxj/chat';
-const KAKAO_ICON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><path fill="#FEE500" stroke="#C9B000" stroke-width="0.7" d="M12 3.2c-5.3 0-9.6 3.36-9.6 7.5 0 2.66 1.78 4.99 4.46 6.32-.16.58-.59 2.14-.67 2.47-.11.42.15.42.32.3.13-.09 2.09-1.42 2.94-2 .82.13 1.68.2 2.55.2 5.3 0 9.6-3.36 9.6-7.5S17.3 3.2 12 3.2z"/><circle cx="8.5" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="12" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="15.5" cy="10.7" r="1.05" fill="#3C1E1E"/></svg>';
 const TEMP_DIR = process.env.RUNNER_TEMP || '/tmp';
 const PROCESSED_FILE = path.join(TEMP_DIR, 'processed-pages.json');
 const PR_BODY_FILE = path.join(TEMP_DIR, 'pr-body.md');
@@ -395,27 +393,6 @@ function buildJsonLdGraph({ title, slug, category, summary, today, faqs = [] }) 
               dayOfWeek: ['Saturday'],
               closes: '15:00',
             },
-          ],
-          contactPoint: [
-            {
-              '@type': 'ContactPoint',
-              telephone: '+82-32-205-0058',
-              contactType: 'customer service',
-              areaServed: 'KR',
-              availableLanguage: ['Korean'],
-            },
-            {
-              '@type': 'ContactPoint',
-              url: KAKAO_URL,
-              contactType: 'customer support',
-              areaServed: 'KR',
-              availableLanguage: ['Korean'],
-            },
-          ],
-          sameAs: [
-            'https://blog.naver.com/kmdpek',
-            'https://www.instagram.com/sdkhbbhew/',
-            KAKAO_URL,
           ],
         },
       },
@@ -933,99 +910,6 @@ function buildDirectHtml({ title, slug, category, content, today }) {
       .m-sub { background: var(--accent-soft); color: var(--accent-dark); }
       .m-main { background: var(--accent); color: #ffffff; }
     }
-
-    /* 카카오톡 편한 문의 버튼 & 박스 */
-    .header-kakao {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: #fffdf2;
-      color: #222625 !important;
-      border: 1px solid #e5d58e;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-weight: 600 !important;
-      font-size: 13px;
-      text-decoration: none;
-    }
-    .header-kakao:hover { background: #fff6cc; }
-    .soft-consult-box {
-      margin-top: 22px;
-      padding: 22px 24px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #fffdf5 0%, #faf9f6 58%, #eef4ea 100%);
-      border: 1px solid #e5d58e;
-    }
-    .soft-consult-pill {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #6b5614;
-      background: #fff6cc;
-      border: 1px solid #e5d58e;
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-    .soft-consult-box h3 {
-      margin: 0 0 8px;
-      font-size: 18px;
-      line-height: 1.4;
-      color: var(--text);
-    }
-    .soft-consult-box p {
-      margin: 0 0 14px;
-      font-size: 14.5px;
-      line-height: 1.72;
-      color: var(--body);
-    }
-    .soft-consult-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .btn-kakao {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      background: #fff8d6;
-      color: #222625;
-      border: 1px solid #dfc96b;
-      padding: 12px 18px;
-      border-radius: 11px;
-      font-weight: 700;
-      font-size: 14.5px;
-      text-decoration: none;
-    }
-    .btn-kakao:hover { background: #fff0ad; }
-    .btn-phone-quiet {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: #ffffff;
-      color: #222625;
-      border: 1px solid var(--border);
-      padding: 12px 18px;
-      border-radius: 11px;
-      font-weight: 600;
-      font-size: 14px;
-      text-decoration: none;
-    }
-    .cta-row .btn-kakao { grid-column: 1 / -1; }
-    .mobile-bar .m-kakao {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      background: #fffdf2;
-      color: #222625;
-      border: 1px solid #e5d58e;
-    }
-    @media (max-width: 820px) {
-      .soft-consult-box { padding: 18px 16px; }
-      .soft-consult-actions a { flex: 1 1 100%; }
-    }
   </style>
 </head>
 <body>
@@ -1036,7 +920,6 @@ function buildDirectHtml({ title, slug, category, content, today }) {
         <a href="/">홈</a>
         <a href="/posts/index.html">진료 칼럼</a>
         <a href="/#location">오시는 길</a>
-        <a href="${KAKAO_URL}" target="_blank" rel="noopener noreferrer" class="header-kakao">${KAKAO_ICON_SVG}<span>카톡 상담</span></a>
         <a href="${BOOKING_URL}" target="_blank" rel="noopener noreferrer" class="header-cta">네이버 예약</a>
       </nav>
     </div>
@@ -1070,17 +953,6 @@ function buildDirectHtml({ title, slug, category, content, today }) {
       </div>
     </article>
 
-    <!-- 편하게 문의하기 안내 -->
-    <aside class="soft-consult-box" aria-label="편하게 문의하기 안내">
-      <span class="soft-consult-pill">편한 문의 · 예약 전 OK</span>
-      <h3>내 상황에 맞는지 궁금하신가요? 어떤 질문이든 편하게 물어보세요</h3>
-      <p>예약이나 내원을 결정하기 전이라도 괜찮습니다. 증상, 복용 중인 양약, 진료비·방문 시간 등 사소한 궁금증까지 카카오톡으로 부담 없이 남겨주세요. 진료시간 내 확인 후 차분히 안내해 드리며, 진료 외 시간에 남기신 메시지는 다음 진료 시작 후 순차적으로 답변드립니다.</p>
-      <div class="soft-consult-actions">
-        <a href="${KAKAO_URL}" target="_blank" rel="noopener noreferrer" class="btn-kakao">${KAKAO_ICON_SVG}<span>카카오톡으로 편하게 물어보기 ↗</span></a>
-        <a href="tel:${CLINIC_PHONE}" class="btn-phone-quiet">전화 문의 (${CLINIC_PHONE})</a>
-      </div>
-    </aside>
-
     <!-- 신뢰 · 전환 하단 블록 -->
     <section class="trust-section" aria-label="의료진 및 진료 안내">
       <div class="doctor-header">
@@ -1099,7 +971,6 @@ function buildDirectHtml({ title, slug, category, content, today }) {
       </div>
 
       <div class="cta-row">
-        <a href="${KAKAO_URL}" target="_blank" rel="noopener noreferrer" class="btn-kakao">${KAKAO_ICON_SVG}<span>카카오톡 1:1 편한 상담</span></a>
         <a href="${BOOKING_URL}" target="_blank" rel="noopener noreferrer" class="btn-primary">네이버 예약하기</a>
         <a href="tel:${CLINIC_PHONE}" class="btn-outline">전화 상담 ${CLINIC_PHONE}</a>
       </div>
@@ -1124,8 +995,8 @@ function buildDirectHtml({ title, slug, category, content, today }) {
 
   <nav class="mobile-bar" aria-label="빠른 상담 및 예약">
     <a href="tel:${CLINIC_PHONE}" class="m-sub">전화 상담</a>
-    <a href="${KAKAO_URL}" target="_blank" rel="noopener noreferrer" class="m-kakao">${KAKAO_ICON_SVG}<span>카톡 상담</span></a>
     <a href="${BOOKING_URL}" target="_blank" rel="noopener noreferrer" class="m-main">네이버 예약</a>
+    <a href="/#location" class="m-sub">오시는 길</a>
   </nav>
 
   <script>
@@ -1202,7 +1073,7 @@ ${modeInstruction}
 [기관 고정 정보]
 - 기관명: 상동경희부부한의원 (대표원장 박의근, 경희대 한의과대학 졸업, 경희대 한방병원 전문의 수련, 한방내과 전문의, 전 가천대 한의과대학 겸임교수)
 - 주소: 경기도 부천시 원미구 상동로 105 현해프라자 301호 (상동역 6번출구 30m, 지하주차장 90분 무료 지원)
-- 전화: ${CLINIC_PHONE} / 예약: ${BOOKING_URL} / 카카오톡 1:1 상담: ${KAKAO_URL}
+- 전화: ${CLINIC_PHONE} / 예약: ${BOOKING_URL}
 - 진료시간: 평일 야간진료 ~21:00(접수 마감 20:00), 토요일 ~15:00(접수 마감 14:20, 점심시간 없음)
 - 사이트 주소: ${SITE_URL}
 - 글 URL: ${SITE_URL}/posts/${slug}.html
@@ -1211,7 +1082,7 @@ ${modeInstruction}
 [품질 · 의료법 · 디자인 · SEO/GEO 원칙]
 1. 의료법 준수: "완치", "100%", "무조건", "최고" 같은 단정·과장·최상급·비교 표현 금지. 기질적 질환 우선 감별 신호와 치료 반응 개인차 안내 문구를 자연스럽게 포함.
 2. 자연스러운 글 구성: 억지 박스 남발을 피하고, 주제에 맞게 깔끔하게 전개. FAQ가 자연스럽게 어울릴 때만 2~3개 포함하고 해당 내용을 JSON-LD FAQPage에 반영.
-3. HTML 디자인: 배경 #faf9f6, 카드 #ffffff, 글자 #162330, 포인트 #4e7833, 연녹색 #eef4ea, 아이보리 #f5f2ea, 테두리 #e6e3dc. 반응형 모바일 최적화, 브레드크럼(홈 > 진료 칼럼 > 카테고리), 상단 헤더(홈/진료 칼럼/오시는 길/네이버 예약), 하단 신뢰·전환 블록(원장 약력·진료시간·위치·주차·예약/전화 CTA·작성 및 검수 원칙 접기/펼치기·의료 안내 고지), 예약 전에도 편하게 문의할 수 있는 크림·연녹색 톤 카카오톡 안내 박스(카카오톡으로 편하게 물어보기 버튼 + 전화 문의 버튼), 상단 카톡 상담 버튼, 하단 CTA 카톡 버튼, 모바일 하단 고정 3버튼 바(전화 상담·카톡 상담·네이버 예약) 포함.
+3. HTML 디자인: 배경 #faf9f6, 카드 #ffffff, 글자 #162330, 포인트 #4e7833, 연녹색 #eef4ea, 아이보리 #f5f2ea, 테두리 #e6e3dc. 반응형 모바일 최적화, 브레드크럼(홈 > 진료 칼럼 > 카테고리), 상단 헤더(홈/진료 칼럼/오시는 길/네이버 예약), 하단 신뢰·전환 블록(원장 약력·진료시간·위치·주차·예약/전화 CTA·작성 및 검수 원칙 접기/펼치기·의료 안내 고지), 모바일 하단 고정 3버튼 바(전화·네이버 예약·오시는 길) 포함.
 4. SEO/GEO: <head>에 robots, canonical, OG 태그(og:image는 ${SITE_URL}/og-image.jpg), JSON-LD @graph(MedicalWebPage + Physician + MedicalClinic + BreadcrumbList + FAQ가 있을 경우 FAQPage) 포함. 내부 경로는 /, /posts/index.html, /doctor.jpg 사용.
 5. 네이버 블로그 원고(naverMarkdown): 홈페이지 글과 도입부·비유·소제목·표현을 다르게 리라이팅(공감형 구어체 + 모바일 짧은 줄바꿈 + [사진 1: ...] 추천 위치 3곳 표시).
 
@@ -1278,24 +1149,21 @@ function updatePostsIndex({ slug, category, today, headline, summary }) {
   const dateLabel = today.replaceAll('-', '.');
   const card = `
       <!-- 자동 배포: ${escapeHtml(headline)} -->
-      <article class="post-card" data-category="${escapeHtml(category)}" data-source="site">
-        <a href="${slug}.html" class="card-link">
-          <div class="card-top">
-            <div class="card-badges">
-              <span class="badge badge-site">홈페이지 칼럼</span>
-              <span class="badge badge-cat">${escapeHtml(category)}</span>
-            </div>
-            <span class="card-date">${dateLabel}</span>
+      <a href="${slug}.html" class="post-card" data-category="${escapeHtml(category)}" data-source="site">
+        <div class="card-top">
+          <div class="card-badges">
+            <span class="badge badge-site">홈페이지 칼럼</span>
+            <span class="badge badge-cat">${escapeHtml(category)}</span>
           </div>
-          <h2>${escapeHtml(headline)}</h2>
-          <p>${escapeHtml(summary)}</p>
-        </a>
-        <div class="card-tags"></div>
-        <a href="${slug}.html" class="card-foot">
+          <span class="card-date">${dateLabel}</span>
+        </div>
+        <h2>${escapeHtml(headline)}</h2>
+        <p>${escapeHtml(summary)}</p>
+        <div class="card-foot">
           <span class="author-label">박의근 원장</span>
           <span>칼럼 읽기 →</span>
-        </a>
-      </article>
+        </div>
+      </a>
 `;
 
   html = html.replace(marker, `${marker}\n${card}`);
