@@ -10,6 +10,8 @@ const MAX_POSTS = Number(process.env.MAX_POSTS || '1');
 const SITE_URL = 'https://khbbclinic.com';
 const BOOKING_URL = 'https://booking.naver.com/booking/13/bizes/263980';
 const CLINIC_PHONE = '032-205-0058';
+const KAKAO_URL = 'https://pf.kakao.com/_xjkjxkxj/chat';
+const KAKAO_ICON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><path fill="#FEE500" stroke="#C9B000" stroke-width="0.7" d="M12 3.2c-5.3 0-9.6 3.36-9.6 7.5 0 2.66 1.78 4.99 4.46 6.32-.16.58-.59 2.14-.67 2.47-.11.42.15.42.32.3.13-.09 2.09-1.42 2.94-2 .82.13 1.68.2 2.55.2 5.3 0 9.6-3.36 9.6-7.5S17.3 3.2 12 3.2z"/><circle cx="8.5" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="12" cy="10.7" r="1.05" fill="#3C1E1E"/><circle cx="15.5" cy="10.7" r="1.05" fill="#3C1E1E"/></svg>';
 const TEMP_DIR = process.env.RUNNER_TEMP || '/tmp';
 const PROCESSED_FILE = path.join(TEMP_DIR, 'processed-pages.json');
 const PR_BODY_FILE = path.join(TEMP_DIR, 'pr-body.md');
@@ -306,6 +308,140 @@ function extractSummaryFromHtml(html, fallbackMemo) {
   return '';
 }
 
+function normalizeTag(raw) {
+  let text = stripTags(raw);
+  if (!text) return '';
+  text = text.replace(/^#+/, '').trim();
+  // 괄호 부연 설명 제거 (예: "자율신경실조증 (심장·호흡형)" -> "자율신경실조증", "건변성(Tendinosis)" -> "건변성")
+  const withoutParen = text.replace(/\s*\([^)]*\)\s*/g, '').trim();
+  if (withoutParen.length >= 2) {
+    text = withoutParen;
+  }
+  // 공백·가운뎃점·특수기호 제거해 기존 해시태그 표기(#산후한약, #테니스엘보 등)와 통일
+  text = text.replace(/[\s·•,;'"`<>\/?\\|:#~!@%^&*+=[\]{}()]/g, '');
+  if (text.length < 2) return '';
+  return text;
+}
+
+// HTML의 JSON-LD(about · keywords)와 <meta name="keywords">에서 최대 3개 태그 자동 추출
+function extractTagsFromHtml(html, category = '', maxTags = 3) {
+  const candidates = [];
+  const seen = new Set();
+  const normalizedCategory = normalizeTag(category);
+
+  const pushTag = (raw, skipIfCategory = false) => {
+    const tag = normalizeTag(raw);
+    if (!tag) return;
+    if (skipIfCategory && normalizedCategory && tag === normalizedCategory) return;
+    const key = tag.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    candidates.push(tag);
+  };
+
+  const pushKeywordsValue = (val) => {
+    if (typeof val === 'string') {
+      for (const part of val.split(/[,;\n]+/)) {
+        pushTag(part);
+      }
+    } else if (Array.isArray(val)) {
+      for (const item of val) {
+        pushKeywordsValue(item);
+      }
+    }
+  };
+
+  const pushAboutValue = (val) => {
+    if (typeof val === 'string') {
+      pushTag(val);
+    } else if (Array.isArray(val)) {
+      for (const item of val) {
+        pushAboutValue(item);
+      }
+    } else if (val && typeof val === 'object') {
+      const types = Array.isArray(val['@type']) ? val['@type'] : [val['@type'] || ''];
+      const isSpecialty = types.includes('MedicalSpecialty');
+      if (typeof val.name === 'string') {
+        pushTag(val.name, isSpecialty);
+      }
+    }
+  };
+
+  const SKIP_TYPES = new Set([
+    'MedicalClinic',
+    'Organization',
+    'Physician',
+    'Person',
+    'BreadcrumbList',
+    'ListItem',
+    'ContactPoint',
+    'PostalAddress',
+    'FAQPage',
+    'Question',
+    'Answer',
+  ]);
+  const PAGE_TYPES = new Set([
+    'MedicalWebPage',
+    'Article',
+    'BlogPosting',
+    'NewsArticle',
+    'TechArticle',
+    'WebPage',
+  ]);
+
+  const collectFromNode = (node) => {
+    if (!node || typeof node !== 'object') return;
+    const types = Array.isArray(node['@type']) ? node['@type'] : [node['@type'] || ''];
+    if (types.some((t) => SKIP_TYPES.has(t))) return;
+    if ('keywords' in node) pushKeywordsValue(node.keywords);
+    if ('about' in node) pushAboutValue(node.about);
+  };
+
+  // 1) JSON-LD 블록에서 추출 (페이지 단위 스키마 우선)
+  const ldRegex = /<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  const primaryNodes = [];
+  const otherNodes = [];
+  let ldMatch;
+  while ((ldMatch = ldRegex.exec(html)) !== null) {
+    try {
+      const data = JSON.parse(ldMatch[1].trim());
+      const nodes = Array.isArray(data)
+        ? data
+        : data && Array.isArray(data['@graph'])
+          ? data['@graph']
+          : [data];
+      for (const node of nodes) {
+        if (!node || typeof node !== 'object') continue;
+        const types = Array.isArray(node['@type']) ? node['@type'] : [node['@type'] || ''];
+        if (types.some((t) => PAGE_TYPES.has(t))) primaryNodes.push(node);
+        else otherNodes.push(node);
+      }
+    } catch {
+      // 잘못된 JSON-LD 블록은 건너뜀
+    }
+  }
+
+  for (const node of [...primaryNodes, ...otherNodes]) {
+    collectFromNode(node);
+  }
+
+  // 2) <meta name="keywords" content="..."> 보조 추출 (속성 순서 무관)
+  const metaTags = html.match(/<meta\b[^>]*>/gi) || [];
+  for (const tagStr of metaTags) {
+    if (/\bname\s*=\s*(?:"keywords"|'keywords')/i.test(tagStr)) {
+      const m = tagStr.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      if (m) {
+        pushKeywordsValue(decodeHtmlEntities(m[1] ?? m[2] ?? ''));
+      }
+    }
+  }
+
+  // 10자 이하의 간결한 태그를 우선 채우고 부족할 때만 긴 태그로 보완
+  const concise = candidates.filter((t) => t.length <= 10);
+  const longer = candidates.filter((t) => t.length > 10);
+  return [...concise, ...longer].slice(0, maxTags);
+}
+
 // 본문에 Q. / A. 형식의 문답이 있을 때만 FAQ 스키마 추출 (강제 삽입 없음)
 function extractFaqsFromContent(content) {
   const faqs = [];
@@ -393,6 +529,27 @@ function buildJsonLdGraph({ title, slug, category, summary, today, faqs = [] }) 
               dayOfWeek: ['Saturday'],
               closes: '15:00',
             },
+          ],
+          contactPoint: [
+            {
+              '@type': 'ContactPoint',
+              telephone: '+82-32-205-0058',
+              contactType: 'customer service',
+              areaServed: 'KR',
+              availableLanguage: ['Korean'],
+            },
+            {
+              '@type': 'ContactPoint',
+              url: KAKAO_URL,
+              contactType: 'customer support',
+              areaServed: 'KR',
+              availableLanguage: ['Korean'],
+            },
+          ],
+          sameAs: [
+            'https://blog.naver.com/kmdpek',
+            'https://www.instagram.com/sdkhbbhew/',
+            KAKAO_URL,
           ],
         },
       },
@@ -910,6 +1067,99 @@ function buildDirectHtml({ title, slug, category, content, today }) {
       .m-sub { background: var(--accent-soft); color: var(--accent-dark); }
       .m-main { background: var(--accent); color: #ffffff; }
     }
+
+    /* 카카오톡 편한 문의 버튼 & 박스 */
+    .header-kakao {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fffdf2;
+      color: #222625 !important;
+      border: 1px solid #e5d58e;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600 !important;
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .header-kakao:hover { background: #fff6cc; }
+    .soft-consult-box {
+      margin-top: 22px;
+      padding: 22px 24px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fffdf5 0%, #faf9f6 58%, #eef4ea 100%);
+      border: 1px solid #e5d58e;
+    }
+    .soft-consult-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6b5614;
+      background: #fff6cc;
+      border: 1px solid #e5d58e;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .soft-consult-box h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .soft-consult-box p {
+      margin: 0 0 14px;
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: var(--body);
+    }
+    .soft-consult-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-kakao {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: #fff8d6;
+      color: #222625;
+      border: 1px solid #dfc96b;
+      padding: 12px 18px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 14.5px;
+      text-decoration: none;
+    }
+    .btn-kakao:hover { background: #fff0ad; }
+    .btn-phone-quiet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #222625;
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      border-radius: 11px;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .cta-row .btn-kakao { grid-column: 1 / -1; }
+    .mobile-bar .m-kakao {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: #fffdf2;
+      color: #222625;
+      border: 1px solid #e5d58e;
+    }
+    @media (max-width: 820px) {
+      .soft-consult-box { padding: 18px 16px; }
+      .soft-consult-actions a { flex: 1 1 100%; }
+    }
   </style>
 </head>
 <body>
@@ -920,6 +1170,7 @@ function buildDirectHtml({ title, slug, category, content, today }) {
         <a href="/">홈</a>
         <a href="/posts/index.html">진료 칼럼</a>
         <a href="/#location">오시는 길</a>
+        <a href="${KAKAO_URL}" target="_blank" rel="noopener noreferrer" class="header-kakao">${KAKAO_ICON_SVG}<span>카톡 상담</span></a>
         <a href="${BOOKING_URL}" target="_blank" rel="noopener noreferrer" class="header-cta">네이버 예약</a>
       </nav>
     </div>
@@ -953,6 +1204,17 @@ function buildDirectHtml({ title, slug, category, content, today }) {
       </div>
     </article>
 
+    <!-- 편하게 문의하기 안내 -->
+    <aside class="soft-consult-box" aria-label="편하게 문의하기 안내">
+      <span class="soft-consult-pill">편한 문의 · 예약 전 OK</span>
+      <h3>내 상황에 맞는지 궁금하신가요? 어떤 질문이든 편하게 물어보세요</h3>
+      <p>예약이나 내원을 결정하기 전이라도 괜찮습니다. 증상, 복용 중인 양약, 진료비·방문 시간 등 사소한 궁금증까지 카카오톡으로 부담 없이 남겨주세요. 진료시간 내 확인 후 차분히 안내해 드리며, 진료 외 시간에 남기신 메시지는 다음 진료 시작 후 순차적으로 답변드립니다.</p>
+      <div class="soft-consult-actions">
+        <a href="${KAKAO_URL}" target="_blank" rel="noopener noreferrer" class="btn-kakao">${KAKAO_ICON_SVG}<span>카카오톡으로 편하게 물어보기 ↗</span></a>
+        <a href="tel:${CLINIC_PHONE}" class="btn-phone-quiet">전화 문의 (${CLINIC_PHONE})</a>
+      </div>
+    </aside>
+
     <!-- 신뢰 · 전환 하단 블록 -->
     <section class="trust-section" aria-label="의료진 및 진료 안내">
       <div class="doctor-header">
@@ -971,6 +1233,7 @@ function buildDirectHtml({ title, slug, category, content, today }) {
       </div>
 
       <div class="cta-row">
+        <a href="${KAKAO_URL}" target="_blank" rel="noopener noreferrer" class="btn-kakao">${KAKAO_ICON_SVG}<span>카카오톡 1:1 편한 상담</span></a>
         <a href="${BOOKING_URL}" target="_blank" rel="noopener noreferrer" class="btn-primary">네이버 예약하기</a>
         <a href="tel:${CLINIC_PHONE}" class="btn-outline">전화 상담 ${CLINIC_PHONE}</a>
       </div>
@@ -995,8 +1258,8 @@ function buildDirectHtml({ title, slug, category, content, today }) {
 
   <nav class="mobile-bar" aria-label="빠른 상담 및 예약">
     <a href="tel:${CLINIC_PHONE}" class="m-sub">전화 상담</a>
+    <a href="${KAKAO_URL}" target="_blank" rel="noopener noreferrer" class="m-kakao">${KAKAO_ICON_SVG}<span>카톡 상담</span></a>
     <a href="${BOOKING_URL}" target="_blank" rel="noopener noreferrer" class="m-main">네이버 예약</a>
-    <a href="/#location" class="m-sub">오시는 길</a>
   </nav>
 
   <script>
@@ -1073,7 +1336,7 @@ ${modeInstruction}
 [기관 고정 정보]
 - 기관명: 상동경희부부한의원 (대표원장 박의근, 경희대 한의과대학 졸업, 경희대 한방병원 전문의 수련, 한방내과 전문의, 전 가천대 한의과대학 겸임교수)
 - 주소: 경기도 부천시 원미구 상동로 105 현해프라자 301호 (상동역 6번출구 30m, 지하주차장 90분 무료 지원)
-- 전화: ${CLINIC_PHONE} / 예약: ${BOOKING_URL}
+- 전화: ${CLINIC_PHONE} / 예약: ${BOOKING_URL} / 카카오톡 1:1 상담: ${KAKAO_URL}
 - 진료시간: 평일 야간진료 ~21:00(접수 마감 20:00), 토요일 ~15:00(접수 마감 14:20, 점심시간 없음)
 - 사이트 주소: ${SITE_URL}
 - 글 URL: ${SITE_URL}/posts/${slug}.html
@@ -1082,8 +1345,8 @@ ${modeInstruction}
 [품질 · 의료법 · 디자인 · SEO/GEO 원칙]
 1. 의료법 준수: "완치", "100%", "무조건", "최고" 같은 단정·과장·최상급·비교 표현 금지. 기질적 질환 우선 감별 신호와 치료 반응 개인차 안내 문구를 자연스럽게 포함.
 2. 자연스러운 글 구성: 억지 박스 남발을 피하고, 주제에 맞게 깔끔하게 전개. FAQ가 자연스럽게 어울릴 때만 2~3개 포함하고 해당 내용을 JSON-LD FAQPage에 반영.
-3. HTML 디자인: 배경 #faf9f6, 카드 #ffffff, 글자 #162330, 포인트 #4e7833, 연녹색 #eef4ea, 아이보리 #f5f2ea, 테두리 #e6e3dc. 반응형 모바일 최적화, 브레드크럼(홈 > 진료 칼럼 > 카테고리), 상단 헤더(홈/진료 칼럼/오시는 길/네이버 예약), 하단 신뢰·전환 블록(원장 약력·진료시간·위치·주차·예약/전화 CTA·작성 및 검수 원칙 접기/펼치기·의료 안내 고지), 모바일 하단 고정 3버튼 바(전화·네이버 예약·오시는 길) 포함.
-4. SEO/GEO: <head>에 robots, canonical, OG 태그(og:image는 ${SITE_URL}/og-image.jpg), JSON-LD @graph(MedicalWebPage + Physician + MedicalClinic + BreadcrumbList + FAQ가 있을 경우 FAQPage) 포함. 내부 경로는 /, /posts/index.html, /doctor.jpg 사용.
+3. HTML 디자인: 배경 #faf9f6, 카드 #ffffff, 글자 #162330, 포인트 #4e7833, 연녹색 #eef4ea, 아이보리 #f5f2ea, 테두리 #e6e3dc. 반응형 모바일 최적화, 브레드크럼(홈 > 진료 칼럼 > 카테고리), 상단 헤더(홈/진료 칼럼/오시는 길/네이버 예약), 하단 신뢰·전환 블록(원장 약력·진료시간·위치·주차·예약/전화 CTA·작성 및 검수 원칙 접기/펼치기·의료 안내 고지), 예약 전에도 편하게 문의할 수 있는 크림·연녹색 톤 카카오톡 안내 박스(카카오톡으로 편하게 물어보기 버튼 + 전화 문의 버튼), 상단 카톡 상담 버튼, 하단 CTA 카톡 버튼, 모바일 하단 고정 3버튼 바(전화 상담·카톡 상담·네이버 예약) 포함.
+4. SEO/GEO: <head>에 robots, canonical, OG 태그(og:image는 ${SITE_URL}/og-image.jpg), JSON-LD @graph(MedicalWebPage에 about·keywords 포함 + Physician + MedicalClinic + BreadcrumbList + FAQ가 있을 경우 FAQPage) 포함. 내부 경로는 /, /posts/index.html, /doctor.jpg 사용.
 5. 네이버 블로그 원고(naverMarkdown): 홈페이지 글과 도입부·비유·소제목·표현을 다르게 리라이팅(공감형 구어체 + 모바일 짧은 줄바꿈 + [사진 1: ...] 추천 위치 3곳 표시).
 
 [입력 자료]
@@ -1097,6 +1360,7 @@ ${content}
 {
   "headline": "최종 홈페이지 칼럼 제목",
   "summary": "목록 카드에 들어갈 2문장 이내 요약",
+  "tags": ["공백없는핵심태그1", "공백없는핵심태그2", "공백없는핵심태그3"],
   "html": "<!DOCTYPE html>로 시작하는 완성 HTML 전체 코드",
   "naverMarkdown": "네이버 블로그 병행 발행용 리라이팅 원고"
 }
@@ -1132,7 +1396,7 @@ ${content}
   return JSON.parse(cleaned);
 }
 
-function updatePostsIndex({ slug, category, today, headline, summary }) {
+function updatePostsIndex({ slug, category, today, headline, summary, tags = [] }) {
   const indexPath = path.join('posts', 'index.html');
   let html = fs.readFileSync(indexPath, 'utf8');
 
@@ -1146,28 +1410,45 @@ function updatePostsIndex({ slug, category, today, headline, summary }) {
     throw new Error(`posts/index.html에 ${marker} 주석이 없습니다.`);
   }
 
+  const cleanTags = [];
+  const seenTags = new Set();
+  for (const raw of Array.isArray(tags) ? tags : []) {
+    const t = normalizeTag(raw);
+    if (!t || seenTags.has(t.toLowerCase())) continue;
+    seenTags.add(t.toLowerCase());
+    cleanTags.push(t);
+    if (cleanTags.length >= 3) break;
+  }
+  const tagsAttr = cleanTags.length > 0 ? ` data-tags="${escapeHtml(cleanTags.join(','))}"` : '';
+
   const dateLabel = today.replaceAll('-', '.');
   const card = `
       <!-- 자동 배포: ${escapeHtml(headline)} -->
-      <a href="${slug}.html" class="post-card" data-category="${escapeHtml(category)}" data-source="site">
-        <div class="card-top">
-          <div class="card-badges">
-            <span class="badge badge-site">홈페이지 칼럼</span>
-            <span class="badge badge-cat">${escapeHtml(category)}</span>
+      <article class="post-card" data-category="${escapeHtml(category)}" data-source="site"${tagsAttr}>
+        <a href="${slug}.html" class="card-link">
+          <div class="card-top">
+            <div class="card-badges">
+              <span class="badge badge-site">홈페이지 칼럼</span>
+              <span class="badge badge-cat">${escapeHtml(category)}</span>
+            </div>
+            <span class="card-date">${dateLabel}</span>
           </div>
-          <span class="card-date">${dateLabel}</span>
-        </div>
-        <h2>${escapeHtml(headline)}</h2>
-        <p>${escapeHtml(summary)}</p>
-        <div class="card-foot">
+          <h2>${escapeHtml(headline)}</h2>
+          <p>${escapeHtml(summary)}</p>
+        </a>
+        <div class="card-tags"></div>
+        <a href="${slug}.html" class="card-foot">
           <span class="author-label">박의근 원장</span>
           <span>칼럼 읽기 →</span>
-        </div>
-      </a>
+        </a>
+      </article>
 `;
 
   html = html.replace(marker, `${marker}\n${card}`);
   fs.writeFileSync(indexPath, html, 'utf8');
+  if (cleanTags.length > 0) {
+    console.log(`posts/index.html 자동 태그 반영(${slug}): ${cleanTags.join(', ')}`);
+  }
 }
 
 function updateSitemap({ slug, today }) {
@@ -1306,6 +1587,7 @@ async function main() {
           const customTitle = item.rawTitle && item.rawTitle !== '새 칼럼' ? item.rawTitle : '';
           const headline = customTitle || extractTitleFromHtml(rawHtml) || slug;
           const summary = extractSummaryFromHtml(rawHtml, item.memo);
+          const tags = extractTagsFromHtml(rawHtml, item.category);
           const html = ensureSeoInUploadedHtml(rawHtml, {
             title: headline,
             slug,
@@ -1328,6 +1610,7 @@ async function main() {
             today,
             headline,
             summary,
+            tags,
           });
           updateSitemap({ slug, today });
           updateLlmsTxt({ slug, category: item.category, today, headline, summary });
@@ -1455,12 +1738,16 @@ async function main() {
 
     fs.writeFileSync(path.join('posts', `${slug}.html`), finalHtml, 'utf8');
     fs.writeFileSync(path.join('naver-drafts', `${slug}.md`), result.naverMarkdown, 'utf8');
+    const tags = Array.isArray(result.tags) && result.tags.length > 0
+      ? result.tags
+      : extractTagsFromHtml(finalHtml, item.category);
     updatePostsIndex({
       slug,
       category: item.category,
       today,
       headline,
       summary,
+      tags,
     });
     updateSitemap({ slug, today });
     updateLlmsTxt({ slug, category: item.category, today, headline, summary });
