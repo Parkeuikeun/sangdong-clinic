@@ -16,6 +16,10 @@
   <!-- 실제 업로드 경로에 맞게 canonical URL을 확인·수정해 주세요 -->
   <link rel="canonical" href="https://khbbclinic.com/posts/traffic-accident-fracture-recovery.html" />
 
+  <!-- Favicon (PNG for Google Search / AI Overview + Brand SVG fallback) -->
+  <link rel="icon" type="image/png" sizes="96x96" href="https://khbbclinic.com/favicon.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='10' fill='%23FFFFFF'/%3E%3Cpath d='M22.5 14C22.5 14 23.2 7.2 31.2 6.5C31.2 6.5 30.2 13.8 22.5 14Z' fill='%236B8874'/%3E%3Cpath d='M21 14C21 14 19.2 9.4 13.8 10.2C13.8 10.2 15.8 14.8 21 14Z' fill='%235E7A68'/%3E%3Crect x='13' y='15' width='18' height='3.8' rx='1.9' fill='%232B2E2C'/%3E%3Cpath d='M13.5 21.5C9.5 21.5 7.5 18.8 7 17.2C6.8 16.6 7.5 16.2 8.1 16.5C10 17.5 11.8 18.3 14.5 18.8L13.5 24.5C11.5 23.8 10.2 22.8 9.2 21.5' fill='%232B2E2C'/%3E%3Cpath d='M13.5 19.5H30.5V25.2C30.5 31.2 26.8 35.5 22 35.5C17.2 35.5 13.5 31.2 13.5 25.2V19.5Z' fill='%232B2E2C'/%3E%3C/svg%3E" />
+
   <!-- Open Graph -->
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="상동경희부부한의원" />
@@ -23,6 +27,9 @@
   <meta property="og:title" content="교통사고 골절·실금, 깁스만 하고 기다리면 될까? — 단계별 한방 회복 전략과 임상 근거" />
   <meta property="og:description" content="정형외과 정복·고정 이후의 혈종 흡수, 부종 완화, 골유합 환경 조성과 관절 가동범위 회복까지. 한방내과 전문의가 단계별 전략과 연구 근거를 정리합니다." />
   <meta property="og:url" content="https://khbbclinic.com/posts/traffic-accident-fracture-recovery.html" />
+  <meta property="og:image" content="https://khbbclinic.com/og-image-2026.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="article:published_time" content="2026-12-23T09:00:00+09:00" />
   <meta property="article:modified_time" content="2026-12-23T09:00:00+09:00" />
   <meta property="article:section" content="교통사고" />
@@ -31,6 +38,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="교통사고 골절·실금 한방치료, 깁스 중 관리와 회복 단계 | 상동경희부부한의원" />
   <meta name="twitter:description" content="3단계 골유합 회복 로드맵, 전임상·임상 근거 비교, 주의 증상 및 자동차보험 병행 기준 안내." />
+  <meta name="twitter:image" content="https://khbbclinic.com/og-image-2026.png" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -1443,6 +1451,96 @@
         gap: 3px;
       }
     }
+
+    /* Curated Related Columns */
+    .related-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .related-card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .related-sub {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+    }
+
+    .related-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px 17px;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .related-item:hover {
+      border-color: var(--sage-primary);
+      transform: translateY(-2px);
+      text-decoration: none;
+    }
+
+    .related-angle {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--sage-primary);
+      background: var(--bg-sage-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 9px;
+      align-self: flex-start;
+    }
+
+    .related-item h3 {
+      margin: 0 0 7px;
+      font-size: 15px;
+      line-height: 1.44;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .related-item p {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .related-go {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--sage-primary);
+    }
+
+    @media (max-width: 768px) {
+      .related-grid {
+        grid-template-columns: 1fr;
+      }
+      .related-card {
+        padding: 20px 18px;
+      }
+    }
+
   </style>
   <script src="/analytics.js" defer></script>
 </head>
@@ -1777,6 +1875,40 @@
 
       <!-- Trust & Conversion Bottom Blocks -->
       <div class="bottom-blocks">
+                <!-- Curated Internal Links -->
+        <section class="related-card" aria-label="이어서 읽으면 좋은 글">
+          <h2>이어서 읽으면 좋은 글</h2>
+          <p class="related-sub">사고 후 동반되기 쉬운 척추·관절 통증과 자율신경 후유증을 <strong>함께</strong> 확인해 보세요.</p>
+          <div class="related-grid">
+            <a class="related-item" href="internal-disc-disruption.html">
+              <div>
+                <span class="related-angle">허리·추간판 감별</span>
+                <h3>MRI는 심하지 않다는데 앉으면 아픈 허리: 디스크 내장증</h3>
+                <p>사고 충격 후 엑스레이·MRI가 심하지 않아도 앉을 때 허리가 묵직하게 아픈 경우 확인해야 할 기준입니다.</p>
+              </div>
+              <span class="related-go">칼럼 읽기 →</span>
+            </a>
+
+            <a class="related-item" href="tennis-golf-elbow.html">
+              <div>
+                <span class="related-angle">힘줄·인대 회복</span>
+                <h3>테니스엘보·골프엘보, 주사 후에도 반복되는 이유</h3>
+                <p>깁스 해제 후나 충격 이후 인대·힘줄의 미세 손상을 침·전침·약침으로 회복하는 임상 근거를 정리했습니다.</p>
+              </div>
+              <span class="related-go">칼럼 읽기 →</span>
+            </a>
+
+            <a class="related-item" href="autonomic-00.html">
+              <div>
+                <span class="related-angle">사고 후 자율신경</span>
+                <h3>검사 정상인데 계속 불편한 이유: 자율신경실조증 3패턴·5계통</h3>
+                <p>교통사고 이후 두근거림·어지럼·불면·긴장이 이어질 때 교감신경 과각성을 안정시키는 진료 기준입니다.</p>
+              </div>
+              <span class="related-go">칼럼 읽기 →</span>
+            </a>
+          </div>
+        </section>
+
         <!-- Medical Author Trust Block -->
         <section class="trust-card" aria-label="의료진 소개 및 진료 원칙">
           <div class="trust-header">

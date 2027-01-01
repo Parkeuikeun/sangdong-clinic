@@ -15,6 +15,10 @@
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <link rel="canonical" href="https://khbbclinic.com/posts/tennis-golf-elbow.html" />
 
+  <!-- Favicon (PNG for Google Search / AI Overview + Brand SVG fallback) -->
+  <link rel="icon" type="image/png" sizes="96x96" href="https://khbbclinic.com/favicon.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='10' fill='%23FFFFFF'/%3E%3Cpath d='M22.5 14C22.5 14 23.2 7.2 31.2 6.5C31.2 6.5 30.2 13.8 22.5 14Z' fill='%236B8874'/%3E%3Cpath d='M21 14C21 14 19.2 9.4 13.8 10.2C13.8 10.2 15.8 14.8 21 14Z' fill='%235E7A68'/%3E%3Crect x='13' y='15' width='18' height='3.8' rx='1.9' fill='%232B2E2C'/%3E%3Cpath d='M13.5 21.5C9.5 21.5 7.5 18.8 7 17.2C6.8 16.6 7.5 16.2 8.1 16.5C10 17.5 11.8 18.3 14.5 18.8L13.5 24.5C11.5 23.8 10.2 22.8 9.2 21.5' fill='%232B2E2C'/%3E%3Cpath d='M13.5 19.5H30.5V25.2C30.5 31.2 26.8 35.5 22 35.5C17.2 35.5 13.5 31.2 13.5 25.2V19.5Z' fill='%232B2E2C'/%3E%3C/svg%3E" />
+
   <!-- Open Graph -->
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="상동경희부부한의원" />
@@ -1337,6 +1341,96 @@
         gap: 3px;
       }
     }
+
+    /* Curated Related Columns */
+    .related-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .related-card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .related-sub {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+    }
+
+    .related-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px 17px;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .related-item:hover {
+      border-color: var(--sage-primary);
+      transform: translateY(-2px);
+      text-decoration: none;
+    }
+
+    .related-angle {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--sage-primary);
+      background: var(--bg-sage-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 9px;
+      align-self: flex-start;
+    }
+
+    .related-item h3 {
+      margin: 0 0 7px;
+      font-size: 15px;
+      line-height: 1.44;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .related-item p {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .related-go {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--sage-primary);
+    }
+
+    @media (max-width: 768px) {
+      .related-grid {
+        grid-template-columns: 1fr;
+      }
+      .related-card {
+        padding: 20px 18px;
+      }
+    }
+
   </style>
   <script src="/analytics.js" defer></script>
 </head>
@@ -1670,6 +1764,40 @@
 
       <!-- Trust & Conversion Bottom Blocks -->
       <div class="bottom-blocks">
+                <!-- Curated Internal Links -->
+        <section class="related-card" aria-label="이어서 읽으면 좋은 글">
+          <h2>이어서 읽으면 좋은 글</h2>
+          <p class="related-sub">반복되는 관절·힘줄 통증과 비수술 한의 재활을 <strong>다른 부위·관점</strong>에서도 함께 확인해 보세요.</p>
+          <div class="related-grid">
+            <a class="related-item" href="plantar-fasciitis-mortons-neuroma.html">
+              <div>
+                <span class="related-angle">족부 힘줄·신경 감별</span>
+                <h3>족저근막염 vs 지간신경종, 아픈 위치가 다르면 치료도 달라집니다</h3>
+                <p>팔꿈치 건변성과 마찬가지로 만성 과사용으로 생기는 발바닥 근막·신경 통증의 감별과 회복 기준입니다.</p>
+              </div>
+              <span class="related-go">칼럼 읽기 →</span>
+            </a>
+
+            <a class="related-item" href="internal-disc-disruption.html">
+              <div>
+                <span class="related-angle">척추 비수술 관리</span>
+                <h3>MRI는 심하지 않다는데 앉으면 아픈 허리: 디스크 내장증</h3>
+                <p>영상 소견에 비해 통증이 오래갈 때 구조적 원인을 짚고 비수술로 관리하는 한의학적 접근을 정리했습니다.</p>
+              </div>
+              <span class="related-go">칼럼 읽기 →</span>
+            </a>
+
+            <a class="related-item" href="traffic-accident-fracture-recovery.html">
+              <div>
+                <span class="related-angle">손상 후 단계별 재활</span>
+                <h3>교통사고 골절·실금, 깁스만 하고 기다리면 될까?</h3>
+                <p>외상·미세손상 이후 염증기에서 조직 회복기·재활기로 이어지는 단계별 한방 치료 원리를 살펴봅니다.</p>
+              </div>
+              <span class="related-go">칼럼 읽기 →</span>
+            </a>
+          </div>
+        </section>
+
         <!-- Medical Author Trust Block -->
         <section class="trust-card" aria-label="의료진 소개 및 진료 원칙">
           <div class="trust-header">

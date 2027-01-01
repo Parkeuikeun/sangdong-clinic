@@ -15,6 +15,10 @@
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <link rel="canonical" href="https://khbbclinic.com/posts/chongmyeongtang-student-focus.html" />
 
+  <!-- Favicon (PNG for Google Search / AI Overview + Brand SVG fallback) -->
+  <link rel="icon" type="image/png" sizes="96x96" href="https://khbbclinic.com/favicon.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='10' fill='%23FFFFFF'/%3E%3Cpath d='M22.5 14C22.5 14 23.2 7.2 31.2 6.5C31.2 6.5 30.2 13.8 22.5 14Z' fill='%236B8874'/%3E%3Cpath d='M21 14C21 14 19.2 9.4 13.8 10.2C13.8 10.2 15.8 14.8 21 14Z' fill='%235E7A68'/%3E%3Crect x='13' y='15' width='18' height='3.8' rx='1.9' fill='%232B2E2C'/%3E%3Cpath d='M13.5 21.5C9.5 21.5 7.5 18.8 7 17.2C6.8 16.6 7.5 16.2 8.1 16.5C10 17.5 11.8 18.3 14.5 18.8L13.5 24.5C11.5 23.8 10.2 22.8 9.2 21.5' fill='%232B2E2C'/%3E%3Cpath d='M13.5 19.5H30.5V25.2C30.5 31.2 26.8 35.5 22 35.5C17.2 35.5 13.5 31.2 13.5 25.2V19.5Z' fill='%232B2E2C'/%3E%3C/svg%3E" />
+
   <!-- Open Graph -->
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="상동경희부부한의원" />
@@ -1398,6 +1402,96 @@
         gap: 3px;
       }
     }
+
+    /* Curated Related Columns */
+    .related-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .related-card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .related-sub {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+    }
+
+    .related-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px 17px;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .related-item:hover {
+      border-color: var(--sage-primary);
+      transform: translateY(-2px);
+      text-decoration: none;
+    }
+
+    .related-angle {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--sage-primary);
+      background: var(--bg-sage-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 9px;
+      align-self: flex-start;
+    }
+
+    .related-item h3 {
+      margin: 0 0 7px;
+      font-size: 15px;
+      line-height: 1.44;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .related-item p {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .related-go {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--sage-primary);
+    }
+
+    @media (max-width: 768px) {
+      .related-grid {
+        grid-template-columns: 1fr;
+      }
+      .related-card {
+        padding: 20px 18px;
+      }
+    }
+
   </style>
   <script src="/analytics.js" defer></script>
 </head>
@@ -1744,6 +1838,40 @@
 
       <!-- Trust & Conversion Bottom Blocks -->
       <div class="bottom-blocks">
+                <!-- Curated Internal Links -->
+        <section class="related-card" aria-label="이어서 읽으면 좋은 글">
+          <h2>이어서 읽으면 좋은 글</h2>
+          <p class="related-sub">수험생의 수면·긴장·체열·소화 컨디션을 <strong>다른 관점</strong>에서 함께 살펴보실 수 있습니다.</p>
+          <div class="related-grid">
+            <a class="related-item" href="autonomic-00.html">
+              <div>
+                <span class="related-angle">시험 불안·수면 관점</span>
+                <h3>검사 정상인데 계속 불편한 이유: 자율신경실조증 3패턴·5계통</h3>
+                <p>입시 스트레스로 깊은 잠을 못 자거나 가슴 답답함·소화불량이 동반되는 수험생의 자율신경 관리 기준입니다.</p>
+              </div>
+              <span class="related-go">칼럼 읽기 →</span>
+            </a>
+
+            <a class="related-item" href="cold-hands-feet-herbal-medicine.html">
+              <div>
+                <span class="related-angle">상열하한·체열 관점</span>
+                <h3>수족냉증, 무조건 따뜻한 한약이 답이 아닌 이유</h3>
+                <p>머리는 뜨겁고 손발은 차며 집중이 떨어지는 상열하한·소화기 저하 유형의 장부변증 처방 원리를 다룹니다.</p>
+              </div>
+              <span class="related-go">칼럼 읽기 →</span>
+            </a>
+
+            <a class="related-item" href="internal-disc-disruption.html">
+              <div>
+                <span class="related-angle">오래 앉는 자세 관점</span>
+                <h3>MRI는 심하지 않다는데 앉으면 아픈 허리: 디스크 내장증</h3>
+                <p>장시간 책상에 앉아 공부하는 수험생에게 생기기 쉬운 허리 묵직함의 자세별 압력과 관리법을 정리했습니다.</p>
+              </div>
+              <span class="related-go">칼럼 읽기 →</span>
+            </a>
+          </div>
+        </section>
+
         <!-- Medical Author Trust Block -->
         <section class="trust-card" aria-label="의료진 소개 및 진료 원칙">
           <div class="trust-header">
