@@ -612,24 +612,31 @@ const GTM_HEAD_SNIPPET = `  <!-- Google tag (${GTM_CONTAINER_ID}) -->
     gtag('js', new Date());
   </script>`;
 const NAVER_ANALYTICS_ID = '93514e1ca9c5b8';
-const NAVER_BODY_SNIPPET = `  <!-- Naver Analytics -->
-  <script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
-  <script type="text/javascript">
-    if(!wcs_add) var wcs_add = {};
-    wcs_add["wa"] = "${NAVER_ANALYTICS_ID}";
-    if(window.wcs) {
-      wcs_do();
-    }
-  </script>`;
+const NAVER_BODY_SNIPPET = `  <!-- Naver Analytics (non-blocking async) -->
+  <script>
+    window.wcs_add = window.wcs_add || {};
+    window.wcs_add["wa"] = "${NAVER_ANALYTICS_ID}";
+  </script>
+  <script async src="https://wcs.pstatic.net/wcslog.js" onload="if(window.wcs){window.wcs_do();}"></script>`;
 
 const FAVICON_SNIPPET = `  <link rel="icon" type="image/png" sizes="96x96" href="${SITE_URL}/favicon.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='10' fill='%23FFFFFF'/%3E%3Cpath d='M22.5 14C22.5 14 23.2 7.2 31.2 6.5C31.2 6.5 30.2 13.8 22.5 14Z' fill='%236B8874'/%3E%3Cpath d='M21 14C21 14 19.2 9.4 13.8 10.2C13.8 10.2 15.8 14.8 21 14Z' fill='%235E7A68'/%3E%3Crect x='13' y='15' width='18' height='3.8' rx='1.9' fill='%232B2E2C'/%3E%3Cpath d='M13.5 21.5C9.5 21.5 7.5 18.8 7 17.2C6.8 16.6 7.5 16.2 8.1 16.5C10 17.5 11.8 18.3 14.5 18.8L13.5 24.5C11.5 23.8 10.2 22.8 9.2 21.5' fill='%232B2E2C'/%3E%3Cpath d='M13.5 19.5H30.5V25.2C30.5 31.2 26.8 35.5 22 35.5C17.2 35.5 13.5 31.2 13.5 25.2V19.5Z' fill='%232B2E2C'/%3E%3C/svg%3E" />`;
 
-// HTML배포 파일의 디자인은 유지하되, GTM / 네이버 애널리틱스 / 파비콘 / canonical / JSON-LD / @id / geo / analytics.js 누락 시 보강
+// HTML배포 파일의 디자인은 유지하되, GTM / 네이버 애널리틱스 / 파비콘 / 비차단 폰트 / canonical / JSON-LD / @id / geo / analytics.js 보강
 function ensureSeoInUploadedHtml(html, { title, slug, category, summary, today }) {
   if (!/<\/head>/i.test(html)) return html;
 
   let nextHtml = html.replaceAll(`${SITE_URL}/#doctor-park`, `${SITE_URL}/#physician`);
+
+  // 외부 Pretendard 폰트 스타일시트가 첫 화면 렌더링을 막지 않도록 비차단 로드 처리
+  nextHtml = nextHtml.replace(
+    /<link\b([^>]*href="https:\/\/cdn\.jsdelivr\.net\/gh\/orioncactus\/pretendard[^"]*"[^>]*)\/?>/gi,
+    (match, attrs) => {
+      if (/media=["']print["']/i.test(attrs)) return match;
+      const cleanAttrs = attrs.replace(/\s*as="style"/i, '').trim();
+      return `<link ${cleanAttrs} media="print" onload="this.media='all'" />\n  <noscript><link ${cleanAttrs} /></noscript>`;
+    }
+  );
 
   if (!nextHtml.includes(GTM_CONTAINER_ID) && /<head\b[^>]*>/i.test(nextHtml)) {
     nextHtml = nextHtml.replace(/<head\b[^>]*>/i, (m) => `${m}\n${GTM_HEAD_SNIPPET}`);

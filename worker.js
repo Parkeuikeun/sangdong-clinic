@@ -28,6 +28,22 @@ export default {
           });
         }
       }
+      return response;
+    }
+
+    if (response.ok && request.method === "GET") {
+      const headers = new Headers(response.headers);
+      const pathname = url.pathname.toLowerCase();
+      if (pathname === "/" || pathname.endsWith(".html")) {
+        headers.set("Cache-Control", "public, max-age=120, stale-while-revalidate=86400");
+      } else if (/\.(css|js|jpg|jpeg|png|webp|svg|ico|woff2)$/i.test(pathname)) {
+        headers.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+      }
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
     }
 
     return response;

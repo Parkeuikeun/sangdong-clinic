@@ -315,8 +315,10 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" / media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" / /></noscript>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" / media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" / /></noscript>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -2396,7 +2398,7 @@
     async function loadPostsFromArchive() {
       if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
       try {
-        const res = await fetch('posts/index.html', { cache: 'no-cache' });
+        const res = await fetch('posts/index.html');
         if (!res.ok) return;
         const htmlText = await res.text();
         const doc = new DOMParser().parseFromString(htmlText, 'text/html');
@@ -2952,14 +2954,11 @@
       loadPostsFromArchive();
     });
   </script>
-  <!-- Naver Analytics -->
-  <script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
-  <script type="text/javascript">
-    if(!wcs_add) var wcs_add = {};
-    wcs_add["wa"] = "93514e1ca9c5b8";
-    if(window.wcs) {
-      wcs_do();
-    }
+  <!-- Naver Analytics (non-blocking async) -->
+  <script>
+    window.wcs_add = window.wcs_add || {};
+    window.wcs_add["wa"] = "93514e1ca9c5b8";
   </script>
+  <script async src="https://wcs.pstatic.net/wcslog.js" onload="if(window.wcs){window.wcs_do();}"></script>
 </body>
 </html>

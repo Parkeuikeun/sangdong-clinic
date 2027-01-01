@@ -458,5 +458,72 @@
     window.addEventListener('scroll', onScrollDepth, { passive: true });
   }
 
+  // ---------------------------------------------------------------------------
+  // 6. 내부 칼럼 링크 즉시 프리페치 (클릭 전 HTML 미리 받기 — GA4/네이버 조회수 왜곡 없음)
+  // ---------------------------------------------------------------------------
+  (function initInstantPrefetch() {
+    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn && (conn.saveData || /(^|-)2g$/i.test(conn.effectiveType || ''))) return;
+
+    // 1) Chrome / Android / Samsung Internet 등 지원 브라우저용 Speculation Rules (prefetch 전용)
+    try {
+      if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+        var ruleEl = document.createElement('script');
+        ruleEl.type = 'speculationrules';
+        ruleEl.textContent = JSON.stringify({
+          prefetch: [
+            {
+              source: 'document',
+              where: {
+                and: [
+                  { href_matches: '/*' },
+                  { not: { href_matches: '/*\\?*' } },
+                ],
+              },
+              eagerness: 'moderate',
+            },
+          ],
+        });
+        document.head.appendChild(ruleEl);
+      }
+    } catch (e) {}
+
+    // 2) Safari 및 모든 모바일 브라우저용 touchstart / pointerenter 프리페치
+    var prefetched = {};
+    function prefetchUrl(href) {
+      if (!href || prefetched[href]) return;
+      try {
+        var u = new URL(href, window.location.href);
+        if (u.origin !== window.location.origin) return;
+        if (u.pathname === window.location.pathname && u.search === window.location.search) return;
+        var path = u.pathname.toLowerCase();
+        if (!(path === '/' || path.endsWith('.html'))) return;
+        var key = u.origin + u.pathname;
+        if (prefetched[key]) return;
+        prefetched[key] = true;
+
+        var link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.as = 'document';
+        link.href = key;
+        document.head.appendChild(link);
+      } catch (e) {}
+    }
+
+    function handleIntent(e) {
+      var target = e.target;
+      if (!target || !target.closest) return;
+      var a = target.closest('a[href]');
+      if (!a) return;
+      var raw = (a.getAttribute('href') || '').trim();
+      if (!raw || raw.charAt(0) === '#' || /^mailto:|^tel:|^javascript:/i.test(raw)) return;
+      prefetchUrl(raw);
+    }
+
+    document.addEventListener('pointerenter', handleIntent, true);
+    document.addEventListener('touchstart', handleIntent, { capture: true, passive: true });
+  })();
+
   logDebug('Loaded', { attribution: attribution, pageType: pageType });
 })();
