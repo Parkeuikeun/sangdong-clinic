@@ -499,6 +499,7 @@ function buildJsonLdGraph({ title, slug, category, summary, today, faqs = [] }) 
       },
       author: {
         '@type': 'Physician',
+        '@id': `${SITE_URL}/#physician`,
         name: '박의근',
         jobTitle: '대표원장 · 한방내과 전문의',
         alumniOf: {
@@ -516,17 +517,25 @@ function buildJsonLdGraph({ title, slug, category, summary, today, faqs = [] }) 
             streetAddress: '상동로 105 현해프라자 301호',
             addressLocality: '부천시 원미구',
             addressRegion: '경기도',
+            postalCode: '14543',
             addressCountry: 'KR',
+          },
+          geo: {
+            '@type': 'GeoCoordinates',
+            latitude: 37.506692,
+            longitude: 126.752814,
           },
           openingHoursSpecification: [
             {
               '@type': 'OpeningHoursSpecification',
               dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+              opens: '09:30',
               closes: '21:00',
             },
             {
               '@type': 'OpeningHoursSpecification',
               dayOfWeek: ['Saturday'],
+              opens: '09:30',
               closes: '15:00',
             },
           ],
@@ -553,8 +562,12 @@ function buildJsonLdGraph({ title, slug, category, summary, today, faqs = [] }) 
           ],
         },
       },
+      reviewedBy: {
+        '@id': `${SITE_URL}/#physician`,
+      },
       publisher: {
         '@type': 'MedicalClinic',
+        '@id': `${SITE_URL}/#clinic`,
         name: '상동경희부부한의원',
         url: `${SITE_URL}/`,
       },
@@ -590,34 +603,39 @@ function buildJsonLdGraph({ title, slug, category, summary, today, faqs = [] }) 
   };
 }
 
-// HTML배포 파일의 디자인은 유지하되, canonical / JSON-LD 누락 시에만 최소 보강
+// HTML배포 파일의 디자인은 유지하되, canonical / JSON-LD / @id / geo / analytics.js 누락 시 보강
 function ensureSeoInUploadedHtml(html, { title, slug, category, summary, today }) {
   if (!/<\/head>/i.test(html)) return html;
+
+  let nextHtml = html.replaceAll(`${SITE_URL}/#doctor-park`, `${SITE_URL}/#physician`);
 
   const pageUrl = `${SITE_URL}/posts/${slug}.html`;
   const additions = [];
 
-  if (!/<link\b[^>]*rel\s*=\s*["']canonical["']/i.test(html)) {
+  if (!/<link\b[^>]*rel\s*=\s*["']canonical["']/i.test(nextHtml)) {
     additions.push(`  <link rel="canonical" href="${pageUrl}" />`);
   }
-  if (!/<meta\b[^>]*name\s*=\s*["']robots["']/i.test(html)) {
+  if (!/<meta\b[^>]*name\s*=\s*["']robots["']/i.test(nextHtml)) {
     additions.push('  <meta name="robots" content="index, follow" />');
   }
-  if (!/<meta\b[^>]*property\s*=\s*["']og:url["']/i.test(html)) {
+  if (!/<meta\b[^>]*property\s*=\s*["']og:url["']/i.test(nextHtml)) {
     additions.push(`  <meta property="og:url" content="${pageUrl}" />`);
   }
-  if (!/<meta\b[^>]*property\s*=\s*["']og:image["']/i.test(html)) {
+  if (!/<meta\b[^>]*property\s*=\s*["']og:image["']/i.test(nextHtml)) {
     additions.push(`  <meta property="og:image" content="${SITE_URL}/og-image.jpg" />`);
   }
-  if (!/<script\b[^>]*type\s*=\s*["']application\/ld\+json["']/i.test(html)) {
+  if (!/<script\b[^>]*type\s*=\s*["']application\/ld\+json["']/i.test(nextHtml)) {
     const jsonLd = buildJsonLdGraph({ title, slug, category, summary, today });
     additions.push(
       `  <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>`
     );
   }
+  if (!/src\s*=\s*["'](?:\.\.\/|\/)?analytics\.js["']/i.test(nextHtml)) {
+    additions.push('  <script src="/analytics.js" defer></script>');
+  }
 
-  if (additions.length === 0) return html;
-  return html.replace(/<\/head>/i, `${additions.join('\n')}\n</head>`);
+  if (additions.length === 0) return nextHtml;
+  return nextHtml.replace(/<\/head>/i, `${additions.join('\n')}\n</head>`);
 }
 
 async function downloadHtmlFile(url) {
@@ -707,6 +725,7 @@ function buildDirectHtml({ title, slug, category, content, today }) {
   <meta name="twitter:card" content="summary_large_image" />
 
   <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>
+  <script src="/analytics.js" defer></script>
   <style>
     :root {
       --bg: #faf9f6;
@@ -1451,21 +1470,71 @@ function updatePostsIndex({ slug, category, today, headline, summary, tags = [] 
   }
 }
 
+// index.html의 정적 칼럼 카드 그리드(AI·비JS 크롤러용) 자동 동기화
+function updateMainIndex({ slug, headline, summary }) {
+  const mainIndexPath = 'index.html';
+  if (!fs.existsSync(mainIndexPath)) {
+    console.log('index.html 파일이 없어 정적 칼럼 동기화를 건너뜁니다.');
+    return;
+  }
+
+  let html = fs.readFileSync(mainIndexPath, 'utf8');
+  const postHref = `posts/${slug}.html`;
+  const marker = '<!-- AUTO-INDEX-COLUMNS-START -->';
+  const endMarker = '<!-- AUTO-INDEX-COLUMNS-END -->';
+
+  if (!html.includes(marker) || !html.includes(endMarker)) {
+    console.warn(`index.html에 ${marker} ~ ${endMarker} 주석이 없어 정적 칼럼 동기화를 건너뜁니다.`);
+    return;
+  }
+
+  const startIdx = html.indexOf(marker);
+  const endIdx = html.indexOf(endMarker);
+  const staticBlock = html.slice(startIdx, endIdx);
+  if (staticBlock.includes(`href="${postHref}"`)) {
+    console.log(`index.html 정적 칼럼 그리드에 이미 ${postHref}가 있어 유지합니다.`);
+    return;
+  }
+
+  const card = `
+          <article class="rounded-2xl border border-hairline bg-white p-5">
+            <a href="${postHref}">
+              <h3 class="font-serif text-[16.5px] font-semibold text-ink mb-2">${escapeHtml(headline)}</h3>
+              <p class="text-[13.5px] text-muted">${escapeHtml(summary)}</p>
+            </a>
+          </article>`;
+
+  html = html.replace(marker, `${marker}${card}`);
+  fs.writeFileSync(mainIndexPath, html, 'utf8');
+  console.log(`index.html 정적 칼럼 그리드 동기화 완료: ${postHref}`);
+}
+
 function updateSitemap({ slug, today }) {
   const sitemapPath = 'sitemap.xml';
   let xml = fs.readFileSync(sitemapPath, 'utf8');
   const loc = `${SITE_URL}/posts/${slug}.html`;
 
+  const updateLocLastmod = (targetLoc) => {
+    const escaped = targetLoc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(<url>\\s*<loc>${escaped}</loc>[\\s\\S]*?<lastmod>)([^<]*)(</lastmod>)`);
+    if (regex.test(xml)) {
+      xml = xml.replace(regex, `$1${today}$3`);
+      return true;
+    }
+    return false;
+  };
+
+  // 메인과 아카이브 수정일도 함께 최신화
+  updateLocLastmod(`${SITE_URL}/`);
+  updateLocLastmod(`${SITE_URL}/posts/index.html`);
+
   if (xml.includes(`<loc>${loc}</loc>`)) {
-    const escapedLoc = loc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const blockRegex = new RegExp(`(<url>\\s*<loc>${escapedLoc}</loc>[\\s\\S]*?<lastmod>)([^<]*)(</lastmod>)`);
-    if (blockRegex.test(xml)) {
-      xml = xml.replace(blockRegex, `$1${today}$3`);
-      fs.writeFileSync(sitemapPath, xml, 'utf8');
+    if (updateLocLastmod(loc)) {
       console.log(`sitemap.xml의 ${loc} 수정일(lastmod)을 ${today}로 갱신했습니다.`);
     } else {
       console.log(`sitemap.xml에 이미 ${loc} 주소가 있어 건너뜁니다.`);
     }
+    fs.writeFileSync(sitemapPath, xml, 'utf8');
     return;
   }
 
@@ -1612,6 +1681,7 @@ async function main() {
             summary,
             tags,
           });
+          updateMainIndex({ slug, headline, summary });
           updateSitemap({ slug, today });
           updateLlmsTxt({ slug, category: item.category, today, headline, summary });
 
@@ -1655,6 +1725,7 @@ async function main() {
             headline: item.rawTitle,
             summary,
           });
+          updateMainIndex({ slug, headline: item.rawTitle, summary });
           updateSitemap({ slug, today });
           updateLlmsTxt({
             slug,
@@ -1749,6 +1820,7 @@ async function main() {
       summary,
       tags,
     });
+    updateMainIndex({ slug, headline, summary });
     updateSitemap({ slug, today });
     updateLlmsTxt({ slug, category: item.category, today, headline, summary });
 

@@ -30,130 +30,168 @@
 
   <!-- Structured Data (JSON-LD): MedicalWebPage + BreadcrumbList + FAQPage -->
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "MedicalWebPage",
-        "@id": "https://khbbclinic.com/posts/autonomic-01.html#webpage",
-        "url": "https://khbbclinic.com/posts/autonomic-01.html",
-        "name": "심전도 정상인데 가슴 두근거림·숨참이 계속된다면? 자율신경실조증 1편 [심장·호흡형]",
-        "headline": "심전도 정상인데 가슴 두근거림·숨참이 계속된다면? 자율신경실조증 1편 [심장·호흡형]",
-        "description": "심장·폐의 구조적 이상이 없어도 반복되는 가슴 두근거림, 흉부 답답함, 숨참과 한숨의 자율신경 기전, 필수 감별 검사, 3가지 패턴별 한의학적 치료 및 맞춤 생활관리를 정리한 칼럼입니다.",
-        "inLanguage": "ko-KR",
-        "datePublished": "2026-12-21",
-        "dateModified": "2026-12-22",
-        "medicalAudience": {
-          "@type": "MedicalAudience",
-          "audienceType": "Patient"
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "MedicalWebPage",
+      "@id": "https://khbbclinic.com/posts/autonomic-01.html#webpage",
+      "url": "https://khbbclinic.com/posts/autonomic-01.html",
+      "name": "심전도 정상인데 가슴 두근거림·숨참이 계속된다면? 자율신경실조증 1편 [심장·호흡형]",
+      "headline": "심전도 정상인데 가슴 두근거림·숨참이 계속된다면? 자율신경실조증 1편 [심장·호흡형]",
+      "description": "심장·폐의 구조적 이상이 없어도 반복되는 가슴 두근거림, 흉부 답답함, 숨참과 한숨의 자율신경 기전, 필수 감별 검사, 3가지 패턴별 한의학적 치료 및 맞춤 생활관리를 정리한 칼럼입니다.",
+      "inLanguage": "ko-KR",
+      "datePublished": "2026-12-21",
+      "dateModified": "2026-12-22",
+      "medicalAudience": {
+        "@type": "MedicalAudience",
+        "audienceType": "Patient"
+      },
+      "about": {
+        "@type": "MedicalCondition",
+        "name": "자율신경실조증 (심장·호흡형)"
+      },
+      "author": {
+        "@type": "Physician",
+        "@id": "https://khbbclinic.com/#physician",
+        "name": "박의근",
+        "jobTitle": "대표원장 · 한방내과 전문의",
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "경희대학교 한의과대학"
         },
-        "about": {
-          "@type": "MedicalCondition",
-          "name": "자율신경실조증 (심장·호흡형)"
-        },
-        "author": {
-          "@type": "Physician",
-          "name": "박의근",
-          "jobTitle": "대표원장 · 한방내과 전문의",
-          "alumniOf": {
-            "@type": "CollegeOrUniversity",
-            "name": "경희대학교 한의과대학"
-          },
-          "worksFor": {
-            "@type": "MedicalClinic",
-            "@id": "https://khbbclinic.com/#clinic",
-            "name": "상동경희부부한의원",
-            "url": "https://khbbclinic.com/",
-            "telephone": "+82-32-205-0058",
-            "address": {
-              "@type": "PostalAddress",
-              "streetAddress": "상동로 105 현해프라자 301호",
-              "addressLocality": "부천시 원미구",
-              "addressRegion": "경기도",
-              "addressCountry": "KR"
-            },
-            "openingHoursSpecification": [
-              {
-                "@type": "OpeningHoursSpecification",
-                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-                "closes": "21:00"
-              },
-              {
-                "@type": "OpeningHoursSpecification",
-                "dayOfWeek": ["Saturday"],
-                "closes": "15:00"
-              }
-            ],
-            "contactPoint": [
-              {
-                "@type": "ContactPoint",
-                "telephone": "+82-32-205-0058",
-                "contactType": "customer service",
-                "areaServed": "KR",
-                "availableLanguage": ["Korean"]
-              },
-              {
-                "@type": "ContactPoint",
-                "url": "https://pf.kakao.com/_xjkjxkxj/chat",
-                "contactType": "customer support",
-                "areaServed": "KR",
-                "availableLanguage": ["Korean"]
-              }
-            ],
-            "sameAs": [
-              "https://blog.naver.com/kmdpek",
-              "https://www.instagram.com/sdkhbbhew/",
-              "https://pf.kakao.com/_xjkjxkxj/chat"
-            ]
-          }
-        },
-        "publisher": {
+        "worksFor": {
           "@type": "MedicalClinic",
           "@id": "https://khbbclinic.com/#clinic",
           "name": "상동경희부부한의원",
-          "url": "https://khbbclinic.com/"
+          "url": "https://khbbclinic.com/",
+          "telephone": "+82-32-205-0058",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "상동로 105 현해프라자 301호",
+            "addressLocality": "부천시 원미구",
+            "addressRegion": "경기도",
+            "addressCountry": "KR"
+          },
+          "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": 37.506692,
+            "longitude": 126.752814
+          },
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday"
+              ],
+              "closes": "21:00"
+            },
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": [
+                "Saturday"
+              ],
+              "closes": "15:00"
+            }
+          ],
+          "contactPoint": [
+            {
+              "@type": "ContactPoint",
+              "telephone": "+82-32-205-0058",
+              "contactType": "customer service",
+              "areaServed": "KR",
+              "availableLanguage": [
+                "Korean"
+              ]
+            },
+            {
+              "@type": "ContactPoint",
+              "url": "https://pf.kakao.com/_xjkjxkxj/chat",
+              "contactType": "customer support",
+              "areaServed": "KR",
+              "availableLanguage": [
+                "Korean"
+              ]
+            }
+          ],
+          "sameAs": [
+            "https://blog.naver.com/kmdpek",
+            "https://www.instagram.com/sdkhbbhew/",
+            "https://pf.kakao.com/_xjkjxkxj/chat"
+          ]
         }
       },
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://khbbclinic.com/" },
-          { "@type": "ListItem", "position": 2, "name": "진료 칼럼", "item": "https://khbbclinic.com/posts/index.html" },
-          { "@type": "ListItem", "position": 3, "name": "자율신경실조증", "item": "https://khbbclinic.com/posts/index.html" },
-          { "@type": "ListItem", "position": 4, "name": "심전도 정상인데 가슴 두근거림·숨참이 계속된다면? 자율신경실조증 1편 [심장·호흡형]", "item": "https://khbbclinic.com/posts/autonomic-01.html" }
-        ]
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "운동하면 심장이 더 뛰고 숨이 차는데, 운동을 아예 쉬어야 하나요?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "갑작스러운 심계항진이나 어지럼이 심한 급성기에는 고강도 운동을 잠시 쉬는 것이 맞습니다. 다만 장기적으로 아예 움직이지 않으면 심폐 지구력과 미주신경 회복 탄력성이 더 떨어지므로, 증상이 조금 안정되면 걷기·가벼운 실내 자전거처럼 심박이 완만하게 오르는 저·중강도 운동으로 서서히 체력을 끌어올리는 편이 회복에 도움이 됩니다."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "가슴 두근거림이 한 번 시작되면 얼마나 치료받아야 좋아지나요?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "일시적인 과로나 스트레스 직후 생긴 초기 불균형은 생활 조절과 단기 치료만으로도 빠르게 가라앉는 경우가 많습니다. 반면 수개월 이상 불면·불안·피로가 누적된 경우에는 보통 초기 2~4주간 급성 두근거림과 수면을 안정시킨 뒤, 2~3개월에 걸쳐 자율신경의 회복 탄력성과 체력 기반을 다지는 과정을 거치는 경우가 일반적이며 개인의 만성도와 체력에 따라 기간은 달라집니다."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "밤에 누우면 심장 소리가 유독 크게 들리는데 왜 그런가요?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "낮에는 외부 소음과 활동에 주의가 분산되지만, 밤에 조용히 누우면 신체 내부 감각에 신경이 집중됩니다. 여기에 일주기 리듬이 어긋나 야간 부교감 전환이 늦어져 있으면 심장 박동이 평소보다 강하고 또렷하게 느껴집니다. 취침 1~2시간 전 미온수 샤워, 스마트폰 조명 차단, 누워서 하는 4-6 호흡이 야간 심박 안정에 도움이 됩니다."
-            }
-          }
-        ]
+      "publisher": {
+        "@type": "MedicalClinic",
+        "@id": "https://khbbclinic.com/#clinic",
+        "name": "상동경희부부한의원",
+        "url": "https://khbbclinic.com/"
       }
-    ]
-  }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://khbbclinic.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "진료 칼럼",
+          "item": "https://khbbclinic.com/posts/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "자율신경실조증",
+          "item": "https://khbbclinic.com/posts/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "심전도 정상인데 가슴 두근거림·숨참이 계속된다면? 자율신경실조증 1편 [심장·호흡형]",
+          "item": "https://khbbclinic.com/posts/autonomic-01.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "운동하면 심장이 더 뛰고 숨이 차는데, 운동을 아예 쉬어야 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "갑작스러운 심계항진이나 어지럼이 심한 급성기에는 고강도 운동을 잠시 쉬는 것이 맞습니다. 다만 장기적으로 아예 움직이지 않으면 심폐 지구력과 미주신경 회복 탄력성이 더 떨어지므로, 증상이 조금 안정되면 걷기·가벼운 실내 자전거처럼 심박이 완만하게 오르는 저·중강도 운동으로 서서히 체력을 끌어올리는 편이 회복에 도움이 됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "가슴 두근거림이 한 번 시작되면 얼마나 치료받아야 좋아지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "일시적인 과로나 스트레스 직후 생긴 초기 불균형은 생활 조절과 단기 치료만으로도 빠르게 가라앉는 경우가 많습니다. 반면 수개월 이상 불면·불안·피로가 누적된 경우에는 보통 초기 2~4주간 급성 두근거림과 수면을 안정시킨 뒤, 2~3개월에 걸쳐 자율신경의 회복 탄력성과 체력 기반을 다지는 과정을 거치는 경우가 일반적이며 개인의 만성도와 체력에 따라 기간은 달라집니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "밤에 누우면 심장 소리가 유독 크게 들리는데 왜 그런가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "낮에는 외부 소음과 활동에 주의가 분산되지만, 밤에 조용히 누우면 신체 내부 감각에 신경이 집중됩니다. 여기에 일주기 리듬이 어긋나 야간 부교감 전환이 늦어져 있으면 심장 박동이 평소보다 강하고 또렷하게 느껴집니다. 취침 1~2시간 전 미온수 샤워, 스마트폰 조명 차단, 누워서 하는 4-6 호흡이 야간 심박 안정에 도움이 됩니다."
+          }
+        }
+      ]
+    }
+  ]
+}
   </script>
 
   <style>
@@ -1215,6 +1253,7 @@
     }
 
   </style>
+  <script src="/analytics.js" defer></script>
 </head>
 <body>
   <header class="site-header">

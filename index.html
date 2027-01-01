@@ -65,7 +65,6 @@
           "https://khbbclinic.com/in3.jpg",
           "https://khbbclinic.com/og-image-2026.png"
         ],
-        ],
         "description": "경기도 부천시 원미구 상동역 6번출구 30m 현해프라자 3층 301호. 경희의료원 한방내과 전문의 박의근 대표원장 1인 책임 진료. 자율신경실조증, 한방내과, 여성·산후, 소아·성장, 척추관절·재활, 교통사고 후유증 진료 및 원내 탕전실 hGMP 청정한약 직접 조제. 첩약 건강보험 참여, 평일 밤 9시 야간진료(접수 마감 20:00), 토요일 점심시간 없이 15:00까지 진료(접수 마감 14:20), 건물 지하주차 90분 지원.",
         "disambiguatingDescription": "경기도 부천시 원미구 상동역 6번 출구 앞 현해프라자 3층 301호에 위치한 박의근 대표원장(한방내과 전문의) 1인 책임 진료 한의원으로, 타 지역의 경희부부한의원과는 별개의 의료기관입니다.",
         "telephone": "+82-32-205-0058",
@@ -78,6 +77,11 @@
           "addressRegion": "경기도",
           "postalCode": "14543",
           "addressCountry": "KR"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 37.506692,
+          "longitude": 126.752814
         },
         "areaServed": [
           "경기도 부천시 상동",
@@ -122,6 +126,38 @@
           }
         ],
         "medicalSpecialty": ["Korean Medicine", "Internal Medicine", "Acupuncture"],
+        "availableService": [
+          {
+            "@type": "MedicalTherapy",
+            "name": "자율신경실조증 클리닉",
+            "description": "과각성·항진, 전환 불안정, 저하·소진 3대 패턴 평가 기반의 두근거림·숨참·불면·어지럼·만성피로 맞춤 한약 및 침·약침 진료"
+          },
+          {
+            "@type": "MedicalTherapy",
+            "name": "한방내과 진료",
+            "description": "기능성 소화불량, 역류성 식도염, 과민성 장증후군, 알레르기 비염, 수족냉증 등 장부변증 맞춤 진료 및 첩약 건강보험 적용"
+          },
+          {
+            "@type": "MedicalTherapy",
+            "name": "여성·산후 클리닉",
+            "description": "출산 후 3단계 산후보약(수유 안전 고려), 산후풍 예방, 갱년기 증후군, 월경통(첩약 건강보험 적용), 난임 보강 진료"
+          },
+          {
+            "@type": "MedicalTherapy",
+            "name": "소아·성장·수험생 클리닉",
+            "description": "소아 식욕부진·성장·알레르기 비염·허약체질 개선 및 수험생 총명탕·체력 보강 맞춤 처방"
+          },
+          {
+            "@type": "MedicalTherapy",
+            "name": "척추관절·재활 클리닉",
+            "description": "목·허리 디스크, 디스크 내장증, 테니스엘보·골프엘보, 족저근막염·지간신경종, 안면마비 대상 침·전침·약침 및 추나요법(건강보험 연 20회)"
+          },
+          {
+            "@type": "MedicalTherapy",
+            "name": "교통사고 후유증 자동차보험 진료",
+            "description": "자동차보험 적용 본인부담금 없는 침·약침·추나요법·물리치료·어혈 제거 한약 통합 치료 및 평일 밤 9시 야간진료"
+          }
+        ],
         "knowsAbout": [
           "자율신경실조증",
           "한방내과",
@@ -391,6 +427,7 @@
       body { padding-bottom: 96px; }
     }
   </style>
+  <script src="/analytics.js" defer></script>
 </head>
 <body class="selection:bg-sage/15 selection:text-ink">
 
@@ -926,8 +963,11 @@
                   <button type="button" onclick="openSpecialtyModal(2)" class="bg-sage text-white hover:bg-sageHover text-[14px] font-medium px-5 py-3 rounded-xl transition-colors">
                     소아·성장 자세히 보기
                   </button>
+                  <a href="posts/chongmyeongtang-student-focus.html" class="border border-sage/30 bg-sageSoft/70 hover:bg-sageSoft text-sage text-[14px] font-semibold px-4 py-3 rounded-xl transition-colors">
+                    관련 칼럼 읽기 →
+                  </a>
                   <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="border border-hairline bg-ivory hover:bg-ivoryDark text-ink text-[14px] font-semibold px-5 py-3 rounded-xl transition-colors">
-                    이 증상으로 네이버 예약 ↗
+                    네이버 예약 ↗
                   </a>
                 </div>
               </div>
@@ -1001,8 +1041,11 @@
                   <button type="button" onclick="openSpecialtyModal(3)" class="bg-sage text-white hover:bg-sageHover text-[14px] font-medium px-5 py-3 rounded-xl transition-colors">
                     한방내과 자세히 보기
                   </button>
+                  <a href="posts/cold-hands-feet-herbal-medicine.html" class="border border-sage/30 bg-sageSoft/70 hover:bg-sageSoft text-sage text-[14px] font-semibold px-4 py-3 rounded-xl transition-colors">
+                    관련 칼럼 읽기 →
+                  </a>
                   <a href="https://booking.naver.com/booking/13/bizes/263980" target="_blank" rel="noopener noreferrer" class="border border-hairline bg-ivory hover:bg-ivoryDark text-ink text-[14px] font-semibold px-5 py-3 rounded-xl transition-colors">
-                    이 증상으로 네이버 예약 ↗
+                    네이버 예약 ↗
                   </a>
                 </div>
               </div>
@@ -1489,6 +1532,31 @@
 
         <!-- 7-4. 칼럼 카드 그리드 (AI·검색 크롤러용 정적 기본 목록 포함) -->
         <div id="columnCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- AUTO-INDEX-COLUMNS-START -->
+          <article class="rounded-2xl border border-hairline bg-white p-5">
+            <a href="posts/cold-hands-feet-herbal-medicine.html">
+              <h3 class="font-serif text-[16.5px] font-semibold text-ink mb-2">수족냉증, 무조건 따뜻한 한약이 답이 아닌 이유</h3>
+              <p class="text-[13.5px] text-muted">손발이 찬 수족냉증의 5가지 장부변증 유형, 《상한론》·《소문》 원전과 최신 임상연구의 교차 검토 및 한계, 이차성 질환 감별과 응급 기준까지 한방내과 전문의가 정리합니다.</p>
+            </a>
+          </article>
+          <article class="rounded-2xl border border-hairline bg-white p-5">
+            <a href="posts/internal-disc-disruption.html">
+              <h3 class="font-serif text-[16.5px] font-semibold text-ink mb-2">MRI는 심하지 않다는데 앉으면 아픈 허리: 디스크 내장증(블랙 디스크) 감별과 비수술 한의 관리</h3>
+              <p class="text-[13.5px] text-muted">다리는 덜 저린데 의자에 앉으면 허리 가운데 깊은 곳이 묵직하게 아픈 디스크 내장증(추간판성 요통). 추간판탈출증과의 구조적 차이, 자세별 디스크 압력 도표, 한의학 원전과 최신 지침·근거의 한계, 감별 주의 신호를 한방내과 전문의가 정리했습니다.</p>
+            </a>
+          </article>
+          <article class="rounded-2xl border border-hairline bg-white p-5">
+            <a href="posts/plantar-fasciitis-mortons-neuroma.html">
+              <h3 class="font-serif text-[16.5px] font-semibold text-ink mb-2">족저근막염 vs 지간신경종, 아픈 위치가 다르면 치료도 달라집니다</h3>
+              <p class="text-[13.5px] text-muted">발뒤꿈치 아침 첫걸음 통증(족저근막염)과 앞발바닥 저림·이물감(지간신경종)의 감별 기준을 한의학 원전과 2023~2026년 최신 임상 근거, 근거의 한계, 감별 주의 신호, 자가 관리 루틴까지 한방내과 전문의가 정리했습니다.</p>
+            </a>
+          </article>
+          <article class="rounded-2xl border border-hairline bg-white p-5">
+            <a href="posts/chongmyeongtang-student-focus.html">
+              <h3 class="font-serif text-[16.5px] font-semibold text-ink mb-2">수험생 총명탕, 어떤 원리로 도울까? — 핵심 약재 3가지와 맞춤 처방 기준</h3>
+              <p class="text-[13.5px] text-muted">수험생 집중력 저하의 신체 원인부터 총명탕 핵심 약재 3가지(석창포·원지·백복신)의 약리 연구 보고, 소화·체력·비염·불안 유형별 맞춤 가감 기준과 복용 시기를 한방내과 전문의가 정리했습니다.</p>
+            </a>
+          </article>
           <article class="rounded-2xl border border-hairline bg-white p-5">
             <a href="posts/tennis-golf-elbow.html">
               <h3 class="font-serif text-[16.5px] font-semibold text-ink mb-2">테니스엘보·골프엘보, 주사 후에도 반복되는 이유 — 힘줄 회복에 맞춘 한의 치료와 생활 관리</h3>
@@ -1519,6 +1587,7 @@
               <p class="text-[13.5px] text-muted">심전도와 혈액검사에서 정상 판정을 받았는데도 가슴 두근거림, 숨참과 잦은 한숨이 반복된다면? 원인 기전, 필수 감별 검사, 3가지 작동 패턴별 한약·침 치료와 생활관리를 정리합니다.</p>
             </a>
           </article>
+          <!-- AUTO-INDEX-COLUMNS-END -->
         </div>
       </div>
     </section>
@@ -2157,6 +2226,46 @@
     };
 
     let COLUMN_POSTS = [
+      {
+        title: '수족냉증, 무조건 따뜻한 한약이 답이 아닌 이유',
+        summary: '손발이 찬 수족냉증의 5가지 장부변증 유형, 《상한론》·《소문》 원전과 최신 임상연구의 교차 검토 및 한계, 이차성 질환 감별과 응급 기준까지 한방내과 전문의가 정리합니다.',
+        category: 'internal',
+        tags: ['수족냉증', '상열하한', '장부변증'],
+        date: '2026.12.30',
+        url: 'posts/cold-hands-feet-herbal-medicine.html',
+        external: false,
+        sourceLabel: '홈페이지 칼럼'
+      },
+      {
+        title: 'MRI는 심하지 않다는데 앉으면 아픈 허리: 디스크 내장증(블랙 디스크) 감별과 비수술 한의 관리',
+        summary: '다리는 덜 저린데 의자에 앉으면 허리 가운데 깊은 곳이 묵직하게 아픈 디스크 내장증(추간판성 요통). 추간판탈출증과의 구조적 차이, 자세별 디스크 압력 도표, 한의학 원전과 최신 지침·근거의 한계, 감별 주의 신호를 한방내과 전문의가 정리했습니다.',
+        category: 'spine-rehab',
+        tags: ['디스크내장증', '허리통증', '비수술치료'],
+        date: '2026.12.28',
+        url: 'posts/internal-disc-disruption.html',
+        external: false,
+        sourceLabel: '홈페이지 칼럼'
+      },
+      {
+        title: '족저근막염 vs 지간신경종, 아픈 위치가 다르면 치료도 달라집니다',
+        summary: '발뒤꿈치 아침 첫걸음 통증(족저근막염)과 앞발바닥 저림·이물감(지간신경종)의 감별 기준을 한의학 원전과 2023~2026년 최신 임상 근거, 근거의 한계, 감별 주의 신호, 자가 관리 루틴까지 한방내과 전문의가 정리했습니다.',
+        category: 'spine-rehab',
+        tags: ['족저근막염', '지간신경종', '비수술치료'],
+        date: '2026.12.26',
+        url: 'posts/plantar-fasciitis-mortons-neuroma.html',
+        external: false,
+        sourceLabel: '홈페이지 칼럼'
+      },
+      {
+        title: '수험생 총명탕, 어떤 원리로 도울까? — 핵심 약재 3가지와 맞춤 처방 기준',
+        summary: '수험생 집중력 저하의 신체 원인부터 총명탕 핵심 약재 3가지(석창포·원지·백복신)의 약리 연구 보고, 소화·체력·비염·불안 유형별 맞춤 가감 기준과 복용 시기를 한방내과 전문의가 정리했습니다.',
+        category: 'pediatric',
+        tags: ['총명탕', '수험생한약', '수험생보약'],
+        date: '2026.12.24',
+        url: 'posts/chongmyeongtang-student-focus.html',
+        external: false,
+        sourceLabel: '홈페이지 칼럼'
+      },
       {
         title: '테니스엘보·골프엘보, 주사 후에도 반복되는 이유 — 힘줄 회복에 맞춘 한의 치료와 생활 관리',
         summary: '테니스엘보(외측상과염)와 골프엘보(내측상과염)가 주사 후에도 재발하는 이유를 건변성(Tendinosis) 관점에서 짚고, 침·전침·약침 임상 근거, 봉약침 안전 원칙, 일상 관리법을 한방내과 전문의가 정리했습니다.',
