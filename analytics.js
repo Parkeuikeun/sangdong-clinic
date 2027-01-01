@@ -261,6 +261,19 @@
   }
 
   initGA4(KHBB_ANALYTICS_CONFIG.ga4MeasurementId);
+  if (!gaReady && typeof window.gtag === 'function') {
+    gaReady = true;
+    try {
+      window.gtag('set', {
+        traffic_channel: attribution.traffic_channel,
+        traffic_source: attribution.traffic_source,
+        ai_engine: attribution.ai_engine,
+        page_type: pageType,
+        landing_path: attribution.landing_path,
+      });
+    } catch (e) {}
+    logDebug('Connected to existing Google Tag (GTM/gtag)', { attribution: attribution, pageType: pageType });
+  }
   initNaverAnalytics(KHBB_ANALYTICS_CONFIG.naverAnalyticsId);
 
   // ---------------------------------------------------------------------------

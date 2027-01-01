@@ -603,11 +603,24 @@ function buildJsonLdGraph({ title, slug, category, summary, today, faqs = [] }) 
   };
 }
 
-// HTML배포 파일의 디자인은 유지하되, canonical / JSON-LD / @id / geo / analytics.js 누락 시 보강
+const GTM_CONTAINER_ID = 'GTM-PVLT44WF';
+const GTM_HEAD_SNIPPET = `  <!-- Google tag (${GTM_CONTAINER_ID}) -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>`;
+
+// HTML배포 파일의 디자인은 유지하되, GTM / canonical / JSON-LD / @id / geo / analytics.js 누락 시 보강
 function ensureSeoInUploadedHtml(html, { title, slug, category, summary, today }) {
   if (!/<\/head>/i.test(html)) return html;
 
   let nextHtml = html.replaceAll(`${SITE_URL}/#doctor-park`, `${SITE_URL}/#physician`);
+
+  if (!nextHtml.includes(GTM_CONTAINER_ID) && /<head\b[^>]*>/i.test(nextHtml)) {
+    nextHtml = nextHtml.replace(/<head\b[^>]*>/i, (m) => `${m}\n${GTM_HEAD_SNIPPET}`);
+  }
 
   const pageUrl = `${SITE_URL}/posts/${slug}.html`;
   const additions = [];
@@ -707,6 +720,7 @@ function buildDirectHtml({ title, slug, category, content, today }) {
   return `<!DOCTYPE html>
 <html lang="ko">
 <head>
+${GTM_HEAD_SNIPPET}
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(title)} | 상동경희부부한의원</title>
