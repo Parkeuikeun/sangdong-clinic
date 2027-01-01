@@ -241,13 +241,17 @@
 
   function initNaverAnalytics(siteId) {
     if (!siteId) return;
+    if (window.wcs_add && window.wcs_add.wa) {
+      naverReady = true;
+      return;
+    }
 
     window.wcs_add = window.wcs_add || {};
     window.wcs_add.wa = siteId;
 
     var script = document.createElement('script');
     script.async = true;
-    script.src = 'https://wcs.naver.net/wcslog.js';
+    script.src = 'https://wcs.pstatic.net/wcslog.js';
     script.onload = function () {
       try {
         if (window.wcs) {
@@ -306,7 +310,8 @@
     }
 
     // 네이버 애널리틱스 주요 전환 집계 (예약/카톡/전화)
-    if (naverReady && window.wcs && typeof window.wcs.trans === 'function') {
+    var hasNaverWcs = naverReady || (window.wcs && window.wcs_add && window.wcs_add.wa);
+    if (hasNaverWcs && window.wcs && typeof window.wcs.trans === 'function') {
       var naverConvMap = {
         naver_booking_click: '1',
         kakao_chat_click: '2',

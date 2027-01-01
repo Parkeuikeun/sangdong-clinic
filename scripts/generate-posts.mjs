@@ -611,8 +611,18 @@ const GTM_HEAD_SNIPPET = `  <!-- Google tag (${GTM_CONTAINER_ID}) -->
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
   </script>`;
+const NAVER_ANALYTICS_ID = '93514e1ca9c5b8';
+const NAVER_BODY_SNIPPET = `  <!-- Naver Analytics -->
+  <script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
+  <script type="text/javascript">
+    if(!wcs_add) var wcs_add = {};
+    wcs_add["wa"] = "${NAVER_ANALYTICS_ID}";
+    if(window.wcs) {
+      wcs_do();
+    }
+  </script>`;
 
-// HTML배포 파일의 디자인은 유지하되, GTM / canonical / JSON-LD / @id / geo / analytics.js 누락 시 보강
+// HTML배포 파일의 디자인은 유지하되, GTM / 네이버 애널리틱스 / canonical / JSON-LD / @id / geo / analytics.js 누락 시 보강
 function ensureSeoInUploadedHtml(html, { title, slug, category, summary, today }) {
   if (!/<\/head>/i.test(html)) return html;
 
@@ -647,8 +657,15 @@ function ensureSeoInUploadedHtml(html, { title, slug, category, summary, today }
     additions.push('  <script src="/analytics.js" defer></script>');
   }
 
-  if (additions.length === 0) return nextHtml;
-  return nextHtml.replace(/<\/head>/i, `${additions.join('\n')}\n</head>`);
+  if (additions.length > 0) {
+    nextHtml = nextHtml.replace(/<\/head>/i, `${additions.join('\n')}\n</head>`);
+  }
+
+  if (!nextHtml.includes(NAVER_ANALYTICS_ID) && /<\/body>/i.test(nextHtml)) {
+    nextHtml = nextHtml.replace(/<\/body>/i, `${NAVER_BODY_SNIPPET}\n</body>`);
+  }
+
+  return nextHtml;
 }
 
 async function downloadHtmlFile(url) {
@@ -1337,6 +1354,7 @@ ${GTM_HEAD_SNIPPET}
       }
     })();
   </script>
+${NAVER_BODY_SNIPPET}
 </body>
 </html>`;
 }
