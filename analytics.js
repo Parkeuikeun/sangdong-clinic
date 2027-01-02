@@ -198,6 +198,7 @@
   function getPageType() {
     var p = (window.location.pathname || '/').toLowerCase();
     if (p === '/' || p === '/index.html') return 'home';
+    if (p === '/pricing' || p === '/pricing/' || p === '/pricing/index.html') return 'pricing';
     if (p === '/posts/' || p === '/posts/index.html') return 'column_archive';
     if (p.indexOf('/posts/') === 0 && p.endsWith('.html')) return 'column_article';
     return 'other';
@@ -498,7 +499,7 @@
         if (u.origin !== window.location.origin) return;
         if (u.pathname === window.location.pathname && u.search === window.location.search) return;
         var path = u.pathname.toLowerCase();
-        if (!(path === '/' || path.endsWith('.html'))) return;
+        if (!(path === '/' || path === '/pricing' || path.endsWith('.html'))) return;
         var key = u.origin + u.pathname;
         if (prefetched[key]) return;
         prefetched[key] = true;

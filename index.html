@@ -469,7 +469,7 @@
       <!-- Desktop Center Navigation -->
       <nav class="hidden lg:flex items-center gap-5 xl:gap-6 text-[14px] font-medium text-ink" aria-label="주 메뉴">
         <a href="#preview" class="hover:text-sage transition-colors">진료 안내</a>
-        <a href="#standards" class="hover:text-sage transition-colors">진료 기준</a>
+        <a href="/pricing" class="hover:text-sage transition-colors">진료비 안내</a>
         <a href="#doctor" class="hover:text-sage transition-colors">의료진</a>
         <a href="#first-visit" class="hover:text-sage transition-colors">처음 오시는 분</a>
         <a href="#columns" class="hover:text-sage transition-colors">칼럼</a>
@@ -488,7 +488,7 @@
 
       <!-- Mobile Controls -->
       <div class="flex lg:hidden items-center gap-2.5">
-        <a href="#location" class="text-[13px] font-medium text-ink underline underline-offset-4 decoration-goldBorder hover:decoration-sage">오시는 길</a>
+        <a href="/pricing" class="text-[13px] font-medium text-ink underline underline-offset-4 decoration-goldBorder hover:decoration-sage">진료비 안내</a>
         <button id="mobileMenuBtn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobileDrawer" class="p-2 rounded-lg border border-hairline text-ink hover:bg-ivory transition-colors">
           <svg id="menuIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
@@ -504,6 +504,7 @@
     <div id="mobileDrawer" class="hidden lg:hidden border-t border-hairline bg-white shadow-lg">
       <div class="px-5 py-2 space-y-0.5">
         <a href="#preview" onclick="closeMobileMenu()" class="block py-3 text-[15px] font-medium text-ink border-b border-ivoryDark">진료 안내 (6대 중점 분야)</a>
+        <a href="/pricing" onclick="closeMobileMenu()" class="block py-3 text-[15px] font-semibold text-sage border-b border-ivoryDark">진료비 안내 (비급여 · 건강보험)</a>
         <a href="#standards" onclick="closeMobileMenu()" class="block py-3 text-[15px] font-medium text-ink border-b border-ivoryDark">3가지 진료 기준</a>
         <a href="#doctor" onclick="closeMobileMenu()" class="block py-3 text-[15px] font-medium text-ink border-b border-ivoryDark">의료진 소개 (박의근 대표원장)</a>
         <a href="#first-visit" onclick="closeMobileMenu()" class="block py-3 text-[15px] font-medium text-ink border-b border-ivoryDark">처음 오시는 분께</a>
@@ -1963,7 +1964,7 @@
 
           <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mb-6 text-ink/85">
             <button type="button" onclick="openModal('privacyModal')" class="font-semibold text-ink underline underline-offset-4 decoration-goldBorder hover:decoration-sage">개인정보처리방침</button>
-            <button type="button" onclick="openModal('feeModal')" class="hover:text-sage transition-colors">급여 · 비급여 진료비 안내</button>
+            <a href="/pricing" class="font-semibold text-sage hover:underline underline-offset-4">진료비 안내 (비급여 · 건강보험)</a>
             <a href="https://pf.kakao.com/_xjkjxkxj/chat" target="_blank" rel="noopener noreferrer" class="hover:text-sage transition-colors">카카오톡 상담 ↗</a>
             <a href="https://map.naver.com/p/entry/place/1294141734" target="_blank" rel="noopener noreferrer" class="hover:text-sage transition-colors">네이버 플레이스 ↗</a>
             <a href="https://blog.naver.com/kmdpek" target="_blank" rel="noopener noreferrer" class="hover:text-sage transition-colors">공식 블로그 ↗</a>
@@ -2167,7 +2168,8 @@
         </div>
         <p class="text-[12.5px] text-muted">※ 첩약 건강보험 적용 대상 질환 및 추나요법 건강보험(연 20회) 적용 여부는 초진 시 정확히 안내합니다.</p>
       </div>
-      <div class="px-6 py-4 bg-ivory border-t border-hairline text-right">
+      <div class="px-6 py-4 bg-ivory border-t border-hairline flex flex-wrap items-center justify-between gap-3">
+        <a href="/pricing" class="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-sage hover:underline underline-offset-4">전체 진료비 표 자세히 보기 →</a>
         <button type="button" onclick="closeModal('feeModal')" class="px-5 py-2.5 bg-sage text-white text-[13.5px] font-medium rounded-xl hover:bg-sageHover">확인</button>
       </div>
     </div>

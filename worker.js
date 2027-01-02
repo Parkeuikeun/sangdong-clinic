@@ -15,7 +15,18 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
-    const response = await env.ASSETS.fetch(request);
+    if (url.pathname === "/pricing/" || url.pathname === "/pricing/index.html") {
+      url.pathname = "/pricing";
+      return Response.redirect(url.toString(), 301);
+    }
+
+    let assetRequest = request;
+    if (url.pathname === "/pricing") {
+      const pricingAssetUrl = new URL("/pricing/index.html", url.origin);
+      assetRequest = new Request(pricingAssetUrl.toString(), request);
+    }
+
+    const response = await env.ASSETS.fetch(assetRequest);
     if (response.status === 404) {
       const accept = request.headers.get("Accept") || "";
       if (accept.includes("text/html") || !url.pathname.includes(".")) {
@@ -34,7 +45,7 @@ export default {
     if (response.ok && request.method === "GET") {
       const headers = new Headers(response.headers);
       const pathname = url.pathname.toLowerCase();
-      if (pathname === "/" || pathname.endsWith(".html")) {
+      if (pathname === "/" || pathname === "/pricing" || pathname.endsWith(".html")) {
         headers.set("Cache-Control", "public, max-age=120, stale-while-revalidate=86400");
       } else if (/\.(css|js|jpg|jpeg|png|webp|svg|ico|woff2)$/i.test(pathname)) {
         headers.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
