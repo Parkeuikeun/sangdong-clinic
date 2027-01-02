@@ -478,7 +478,7 @@ function extractFaqsFromContent(content) {
 
 // SEO + AI 검색(GEO) 통합 JSON-LD (@graph) 생성
 function buildJsonLdGraph({ title, slug, category, summary, today, faqs = [] }) {
-  const pageUrl = `${SITE_URL}/posts/${slug}.html`;
+  const pageUrl = `${SITE_URL}/posts/${slug}`;
   const graph = [
     {
       '@type': 'MedicalWebPage',
@@ -576,8 +576,8 @@ function buildJsonLdGraph({ title, slug, category, summary, today, faqs = [] }) 
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: '홈', item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: '진료 칼럼', item: `${SITE_URL}/posts/index.html` },
-        { '@type': 'ListItem', position: 3, name: category, item: `${SITE_URL}/posts/index.html` },
+        { '@type': 'ListItem', position: 2, name: '진료 칼럼', item: `${SITE_URL}/posts` },
+        { '@type': 'ListItem', position: 3, name: category, item: `${SITE_URL}/posts` },
         { '@type': 'ListItem', position: 4, name: title, item: pageUrl },
       ],
     },
@@ -626,7 +626,14 @@ const FAVICON_SNIPPET = `  <link rel="icon" type="image/png" sizes="96x96" href=
 function ensureSeoInUploadedHtml(html, { title, slug, category, summary, today }) {
   if (!/<\/head>/i.test(html)) return html;
 
-  let nextHtml = html.replaceAll(`${SITE_URL}/#doctor-park`, `${SITE_URL}/#physician`);
+  let nextHtml = html
+    .replaceAll(`${SITE_URL}/#doctor-park`, `${SITE_URL}/#physician`)
+    .replaceAll(`${SITE_URL}/posts/index.html`, `${SITE_URL}/posts`)
+    .replace(/https:\/\/khbbclinic\.com\/posts\/([a-z0-9-]+)\.html/gi, `${SITE_URL}/posts/$1`)
+    .replaceAll('href="/posts/index.html"', 'href="/posts"')
+    .replace(/href="\/posts\/([a-z0-9-]+)\.html"/gi, 'href="/posts/$1"')
+    .replace(/href="([a-z0-9-]+)\.html"/gi, 'href="/posts/$1"')
+    .replaceAll('href="../theme.css"', 'href="/theme.css"');
 
   // 외부 Pretendard 폰트 스타일시트가 첫 화면 렌더링을 막지 않도록 비차단 로드 처리
   nextHtml = nextHtml.replace(
@@ -642,7 +649,7 @@ function ensureSeoInUploadedHtml(html, { title, slug, category, summary, today }
     nextHtml = nextHtml.replace(/<head\b[^>]*>/i, (m) => `${m}\n${GTM_HEAD_SNIPPET}`);
   }
 
-  const pageUrl = `${SITE_URL}/posts/${slug}.html`;
+  const pageUrl = `${SITE_URL}/posts/${slug}`;
   const additions = [];
 
   if (!/<link\b[^>]*rel\s*=\s*["']icon["']/i.test(nextHtml)) {
@@ -745,7 +752,7 @@ function buildDirectHtml({ title, slug, category, content, today }) {
     faqs,
   });
 
-  const pageUrl = `${SITE_URL}/posts/${slug}.html`;
+  const pageUrl = `${SITE_URL}/posts/${slug}`;
 
   return `<!DOCTYPE html>
 <html lang="ko">
@@ -1233,7 +1240,7 @@ ${FAVICON_SNIPPET}
       <a href="/" class="brand">상동경희부부한의원</a>
       <nav class="header-nav" aria-label="주요 메뉴">
         <a href="/">홈</a>
-        <a href="/posts/index.html">진료 칼럼</a>
+        <a href="/posts">진료 칼럼</a>
         <a href="/#location">오시는 길</a>
         <a href="${KAKAO_URL}" target="_blank" rel="noopener noreferrer" class="header-kakao">${KAKAO_ICON_SVG}<span>카톡 상담</span></a>
         <a href="${BOOKING_URL}" target="_blank" rel="noopener noreferrer" class="header-cta">네이버 예약</a>
@@ -1245,7 +1252,7 @@ ${FAVICON_SNIPPET}
     <nav class="breadcrumb" aria-label="현재 위치">
       <a href="/">홈</a>
       <span class="sep">›</span>
-      <a href="/posts/index.html">진료 칼럼</a>
+      <a href="/posts">진료 칼럼</a>
       <span class="sep">›</span>
       <span>${escapeHtml(category)}</span>
     </nav>
@@ -1315,7 +1322,7 @@ ${FAVICON_SNIPPET}
 
         <div class="utility-actions">
           <button type="button" class="btn-soft" id="copyUrlBtn">링크 복사하기</button>
-          <a href="/posts/index.html" class="btn-soft">다른 진료 칼럼 보기</a>
+          <a href="/posts" class="btn-soft">다른 진료 칼럼 보기</a>
         </div>
       </div>
     </section>
@@ -1405,14 +1412,14 @@ ${modeInstruction}
 - 전화: ${CLINIC_PHONE} / 예약: ${BOOKING_URL} / 카카오톡 1:1 상담: ${KAKAO_URL}
 - 진료시간: 평일 야간진료 ~21:00(접수 마감 20:00), 토요일 ~15:00(접수 마감 14:20, 점심시간 없음)
 - 사이트 주소: ${SITE_URL}
-- 글 URL: ${SITE_URL}/posts/${slug}.html
+- 글 URL: ${SITE_URL}/posts/${slug}
 - 발행일: ${today}
 
 [품질 · 의료법 · 디자인 · SEO/GEO 원칙]
 1. 의료법 준수: "완치", "100%", "무조건", "최고" 같은 단정·과장·최상급·비교 표현 금지. 기질적 질환 우선 감별 신호와 치료 반응 개인차 안내 문구를 자연스럽게 포함.
 2. 자연스러운 글 구성: 억지 박스 남발을 피하고, 주제에 맞게 깔끔하게 전개. FAQ가 자연스럽게 어울릴 때만 2~3개 포함하고 해당 내용을 JSON-LD FAQPage에 반영.
 3. HTML 디자인: 배경 #faf9f6, 카드 #ffffff, 글자 #162330, 포인트 #4e7833, 연녹색 #eef4ea, 아이보리 #f5f2ea, 테두리 #e6e3dc. 반응형 모바일 최적화, 브레드크럼(홈 > 진료 칼럼 > 카테고리), 상단 헤더(홈/진료 칼럼/오시는 길/네이버 예약), 하단 신뢰·전환 블록(원장 약력·진료시간·위치·주차·예약/전화 CTA·작성 및 검수 원칙 접기/펼치기·의료 안내 고지), 예약 전에도 편하게 문의할 수 있는 크림·연녹색 톤 카카오톡 안내 박스(카카오톡으로 편하게 물어보기 버튼 + 전화 문의 버튼), 상단 카톡 상담 버튼, 하단 CTA 카톡 버튼, 모바일 하단 고정 3버튼 바(전화 상담·카톡 상담·네이버 예약) 포함.
-4. SEO/GEO: <head>에 robots, canonical, OG 태그(og:image는 ${SITE_URL}/og-image.jpg), JSON-LD @graph(MedicalWebPage에 about·keywords 포함 + Physician + MedicalClinic + BreadcrumbList + FAQ가 있을 경우 FAQPage) 포함. 내부 경로는 /, /posts/index.html, /doctor.jpg 사용.
+4. SEO/GEO: <head>에 robots, canonical, OG 태그(og:image는 ${SITE_URL}/og-image-2026.png), JSON-LD @graph(MedicalWebPage에 about·keywords 포함 + Physician + MedicalClinic + BreadcrumbList + FAQ가 있을 경우 FAQPage) 포함. 모든 URL과 내부 링크는 .html 없는 Clean URL(/, /posts, /posts/${slug}, /pricing, /doctor.jpg) 사용.
 5. 네이버 블로그 원고(naverMarkdown): 홈페이지 글과 도입부·비유·소제목·표현을 다르게 리라이팅(공감형 구어체 + 모바일 짧은 줄바꿈 + [사진 1: ...] 추천 위치 3곳 표시).
 
 [입력 자료]
@@ -1465,9 +1472,10 @@ ${content}
 function updatePostsIndex({ slug, category, today, headline, summary, tags = [] }) {
   const indexPath = path.join('posts', 'index.html');
   let html = fs.readFileSync(indexPath, 'utf8');
+  const postHref = `/posts/${slug}`;
 
-  if (html.includes(`href="${slug}.html"`)) {
-    console.log(`posts/index.html에 이미 ${slug}.html 카드가 있어 카드는 유지합니다.`);
+  if (html.includes(`href="${postHref}"`) || html.includes(`href="${slug}.html"`)) {
+    console.log(`posts/index.html에 이미 ${postHref} 카드가 있어 카드는 유지합니다.`);
     return;
   }
 
@@ -1491,7 +1499,7 @@ function updatePostsIndex({ slug, category, today, headline, summary, tags = [] 
   const card = `
       <!-- 자동 배포: ${escapeHtml(headline)} -->
       <article class="post-card" data-category="${escapeHtml(category)}" data-source="site"${tagsAttr}>
-        <a href="${slug}.html" class="card-link">
+        <a href="${postHref}" class="card-link">
           <div class="card-top">
             <div class="card-badges">
               <span class="badge badge-site">홈페이지 칼럼</span>
@@ -1503,7 +1511,7 @@ function updatePostsIndex({ slug, category, today, headline, summary, tags = [] 
           <p>${escapeHtml(summary)}</p>
         </a>
         <div class="card-tags"></div>
-        <a href="${slug}.html" class="card-foot">
+        <a href="${postHref}" class="card-foot">
           <span class="author-label">박의근 원장</span>
           <span>칼럼 읽기 →</span>
         </a>
@@ -1526,7 +1534,7 @@ function updateMainIndex({ slug, headline, summary }) {
   }
 
   let html = fs.readFileSync(mainIndexPath, 'utf8');
-  const postHref = `posts/${slug}.html`;
+  const postHref = `/posts/${slug}`;
   const marker = '<!-- AUTO-INDEX-COLUMNS-START -->';
   const endMarker = '<!-- AUTO-INDEX-COLUMNS-END -->';
 
@@ -1538,7 +1546,7 @@ function updateMainIndex({ slug, headline, summary }) {
   const startIdx = html.indexOf(marker);
   const endIdx = html.indexOf(endMarker);
   const staticBlock = html.slice(startIdx, endIdx);
-  if (staticBlock.includes(`href="${postHref}"`)) {
+  if (staticBlock.includes(`href="${postHref}"`) || staticBlock.includes(`href="posts/${slug}.html"`)) {
     console.log(`index.html 정적 칼럼 그리드에 이미 ${postHref}가 있어 유지합니다.`);
     return;
   }
@@ -1559,7 +1567,7 @@ function updateMainIndex({ slug, headline, summary }) {
 function updateSitemap({ slug, today }) {
   const sitemapPath = 'sitemap.xml';
   let xml = fs.readFileSync(sitemapPath, 'utf8');
-  const loc = `${SITE_URL}/posts/${slug}.html`;
+  const loc = `${SITE_URL}/posts/${slug}`;
 
   const updateLocLastmod = (targetLoc) => {
     const escaped = targetLoc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -1573,7 +1581,7 @@ function updateSitemap({ slug, today }) {
 
   // 메인과 아카이브 수정일도 함께 최신화
   updateLocLastmod(`${SITE_URL}/`);
-  updateLocLastmod(`${SITE_URL}/posts/index.html`);
+  updateLocLastmod(`${SITE_URL}/posts`);
 
   if (xml.includes(`<loc>${loc}</loc>`)) {
     if (updateLocLastmod(loc)) {
@@ -1606,7 +1614,7 @@ function updateLlmsTxt({ slug, category, today, headline, summary }) {
   }
 
   let content = fs.readFileSync(llmsPath, 'utf8');
-  const postUrl = `${SITE_URL}/posts/${slug}.html`;
+  const postUrl = `${SITE_URL}/posts/${slug}`;
   if (content.includes(postUrl)) {
     console.log(`llms.txt에 이미 ${postUrl} 항목이 있어 유지합니다.`);
     return;
