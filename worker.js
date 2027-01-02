@@ -15,18 +15,16 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
-    if (url.pathname === "/pricing/" || url.pathname === "/pricing/index.html") {
+    if (
+      url.pathname === "/pricing/" ||
+      url.pathname === "/pricing/index.html" ||
+      url.pathname === "/pricing.html"
+    ) {
       url.pathname = "/pricing";
       return Response.redirect(url.toString(), 301);
     }
 
-    let assetRequest = request;
-    if (url.pathname === "/pricing") {
-      const pricingAssetUrl = new URL("/pricing/index.html", url.origin);
-      assetRequest = new Request(pricingAssetUrl.toString(), request);
-    }
-
-    const response = await env.ASSETS.fetch(assetRequest);
+    const response = await env.ASSETS.fetch(request);
     if (response.status === 404) {
       const accept = request.headers.get("Accept") || "";
       if (accept.includes("text/html") || !url.pathname.includes(".")) {
